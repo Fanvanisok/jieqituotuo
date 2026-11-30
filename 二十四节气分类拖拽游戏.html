@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dff3ff">
+<title>节气小园丁 · 二十四节气分类游戏</title>
+<style>
+  :root{
+    --ink:#234c38;
+    --ink-soft:#587363;
+    --cream:#fffaf0;
+    --panel:rgba(255,253,246,.84);
+    --line:#eadfc4;
+    --spring:#65bf73;
+    --spring-deep:#2f7b45;
+    --spring-soft:#e1f7df;
+    --summer:#f6bd4b;
+    --summer-deep:#965a08;
+    --summer-soft:#fff0c4;
+    --autumn:#eb8a54;
+    --autumn-deep:#954022;
+    --autumn-soft:#ffe2d0;
+    --winter:#69b5e0;
+    --winter-deep:#1f668c;
+    --winter-soft:#e0f3ff;
+    --gold:#f1aa34;
+    --gold-deep:#9c6407;
+    --shadow:0 18px 44px rgba(48,83,55,.15);
+    --font:"Yuanti SC","YouYuan","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  html{scroll-behavior:smooth;}
+  body{
+    height:100%;
+    min-height:0;
+    font-family:var(--font);
+    color:var(--ink);
+    background:#dff3ff;
+    overflow:hidden;
+    overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  body.modal-open{overflow:hidden;}
+  button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;}
+  button:focus-visible{outline:4px solid #1f6b48;outline-offset:4px;}
+  [hidden]{display:none !important;}
+  .sr-only{
+    position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+
+  /* ---------------- Garden scene ---------------- */
+  .scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#c9ecff 0%,#eaf9ff 42%,#f7f8dc 56%,#b8e497 56%,#77c46c 100%);}
+  .scene-svg{width:100%;height:100%;display:block;}
+  .svg-sprite{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;}
+  .scene-vignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 42%,rgba(255,255,255,.04) 75%,rgba(45,96,50,.05));}
+  .cloud-a{animation:cloudDrift 30s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center;}
+  .cloud-b{animation:cloudDrift 38s ease-in-out -12s infinite alternate-reverse;transform-box:fill-box;transform-origin:center;}
+  .tree-sway{animation:treeSway 8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%;}
+  .tree-sway.slow{animation-duration:10.5s;animation-delay:-2s;}
+  .flower-sway{animation:flowerSway 5.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%;}
+  .flower-sway.delay{animation-delay:-2.2s;animation-duration:6.4s;}
+  .butterfly{animation:butterflyFloat 12s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center;}
+  @keyframes cloudDrift{from{transform:translateX(-20px)}to{transform:translateX(34px)}}
+  @keyframes treeSway{from{transform:rotate(-.7deg)}to{transform:rotate(.9deg)}}
+  @keyframes flowerSway{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+  @keyframes butterflyFloat{
+    0%{transform:translate(0,0) rotate(-4deg)}
+    45%{transform:translate(46px,-24px) rotate(4deg)}
+    100%{transform:translate(92px,5px) rotate(-2deg)}
+  }
+
+  /* ---------------- App shell ---------------- */
+  .app{
+    width:min(1180px,100%);
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    margin:0 auto;
+    padding:clamp(9px,1.7vw,20px) clamp(9px,2vw,26px) 16px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    gap:clamp(8px,1.3vw,14px);
+  }
+
+  /* ---------------- Header ---------------- */
+  .topbar{
+    position:relative;z-index:90;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:10px 12px 10px 14px;
+    border-radius:26px;
+    border:2px solid rgba(255,255,255,.92);
+    background:rgba(255,255,255,.86);
+    box-shadow:0 12px 30px rgba(51,87,56,.14);
+    backdrop-filter:blur(14px) saturate(1.08);
+    -webkit-backdrop-filter:blur(14px) saturate(1.08);
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:0 1 auto;}
+  .brand-mark{
+    width:54px;height:54px;flex:0 0 auto;border-radius:18px;
+    display:grid;place-items:center;font-size:30px;line-height:1;
+    background:linear-gradient(145deg,#e8ffd9,#aee58c);
+    border:3px solid #fff;
+    box-shadow:0 5px 0 #7db96a,0 8px 16px rgba(67,112,54,.2);
+    transform:rotate(-3deg);
+  }
+  .brand-copy{min-width:0;}
+  .brand-copy h1{
+    margin:0;
+    color:#1d5538;
+    font-size:clamp(23px,2.65vw,33px);
+    line-height:1.08;
+    letter-spacing:.06em;
+    white-space:nowrap;
+    text-shadow:0 2px 0 #fff;
+  }
+  .brand-copy p{
+    margin:4px 0 0;
+    color:#64806c;
+    font-size:clamp(11px,1.1vw,13px);
+    font-weight:700;
+    letter-spacing:.05em;
+    white-space:nowrap;
+  }
+  .hud{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;}
+  .stat{
+    height:52px;min-width:84px;
+    display:flex;align-items:center;gap:7px;
+    padding:5px 10px;
+    border-radius:16px;
+    border:2px solid #d9e9d8;
+    background:#f8fdf5;
+    box-shadow:inset 0 -3px 0 rgba(83,130,86,.07);
+  }
+  .stat-correct{border-color:#bfe5b6;background:#eefbe9;}
+  .stat-wrong{border-color:#ffd0b8;background:#fff5ed;}
+  .stat-time{border-color:#c9e4f4;background:#f1faff;}
+  .stat-icon{font-size:19px;line-height:1;flex:0 0 auto;}
+  .stat-copy{display:flex;flex-direction:column;align-items:flex-start;line-height:1;}
+  .stat-copy small{font-size:9px;font-weight:800;color:#708174;letter-spacing:.05em;white-space:nowrap;}
+  .stat-copy strong{
+    display:block;margin-top:3px;font-size:20px;line-height:1;font-weight:900;
+    font-variant-numeric:tabular-nums;letter-spacing:.02em;
+  }
+  .stat-correct strong{color:#27783d;}
+  .stat-wrong strong{color:#bc532c;}
+  .stat-time strong{color:#1b6788;font-size:18px;}
+  .stat.bump{animation:statBump .38s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes statBump{0%,100%{transform:scale(1)}45%{transform:scale(1.1)}}
+  .stat-correct.bump{background:#dff8d7;}
+  .stat-wrong.bump{background:#ffe5d5;}
+
+  .hud-btn{
+    height:52px;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:0 12px;
+    border-radius:16px;
+    border:2px solid #f0d28b;
+    background:linear-gradient(180deg,#fff9e9,#ffeeb9);
+    color:#7b550c;
+    font-size:14px;font-weight:900;letter-spacing:.03em;
+    box-shadow:0 4px 0 #e5c676;
+    cursor:pointer;
+    transition:transform .15s,box-shadow .15s,filter .15s;
+    white-space:nowrap;
+  }
+  .hud-btn:hover{filter:brightness(1.035);transform:translateY(-1px);}
+  .hud-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e5c676;}
+  .hud-btn .btn-emoji{font-size:19px;line-height:1;}
+  .hud-btn.reset{
+    border-color:#c6dbc8;background:linear-gradient(180deg,#ffffff,#eef7eb);
+    color:#3c6349;box-shadow:0 4px 0 #cddfcc;
+  }
+  .hud-btn.reset:active{box-shadow:0 1px 0 #cddfcc;}
+
+  /* ---------------- Main ---------------- */
+  .main{flex:1;display:flex;flex-direction:column;gap:clamp(8px,1.2vw,13px);min-height:0;}
+  .game-panel{
+    position:relative;
+    flex:0 1 auto;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    padding:clamp(11px,1.5vw,17px) clamp(11px,2vw,20px) clamp(10px,1.4vw,14px);
+    border-radius:30px;
+    border:2px solid rgba(255,255,255,.95);
+    background:var(--panel);
+    box-shadow:var(--shadow),inset 0 1px 0 #fff;
+    backdrop-filter:blur(18px) saturate(1.08);
+    -webkit-backdrop-filter:blur(18px) saturate(1.08);
+    overflow:hidden;
+  }
+  .game-panel::before{
+    content:"";position:absolute;inset:0 0 auto;height:6px;
+    border-radius:28px 28px 0 0;
+    background:linear-gradient(90deg,var(--spring) 0 25%,var(--summer) 25% 50%,var(--autumn) 50% 75%,var(--winter) 75% 100%);
+    opacity:.78;
+  }
+  /* 拖拽时让卡片冲出面板，盖在草地与篮子上方，不再被 overflow 裁掉。 */
+  .game-panel.drag-active{
+    overflow:visible;
+    z-index:80;
+  }
+  .panel-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+    margin:2px 0 7px;
+  }
+  .panel-title-wrap{min-width:0;}
+  .panel-head h2{
+    margin:0;
+    font-size:clamp(17px,2vw,22px);
+    line-height:1.25;
+    color:#245638;
+    letter-spacing:.02em;
+  }
+  .helper-text{
+    margin:3px 0 0;
+    min-height:20px;
+    color:#607a69;
+    font-size:clamp(12px,1.25vw,14px);
+    font-weight:700;
+    line-height:1.45;
+    transition:color .2s;
+  }
+  .progress-pill{
+    flex:0 0 auto;
+    display:flex;align-items:baseline;gap:2px;
+    padding:8px 13px 7px;
+    border-radius:999px;
+    background:#e9f9e5;
+    border:2px solid #bde5b7;
+    color:#2d7643;
+    font-weight:900;
+    box-shadow:inset 0 -3px 0 rgba(47,123,69,.08);
+  }
+  .progress-pill b{font-size:23px;line-height:1;font-variant-numeric:tabular-nums;}
+  .progress-pill span{font-size:12px;color:#6b8a73;}
+
+  .card-board{
+    width:100%;
+    max-width:760px;
+    flex:1 1 auto;
+    min-height:clamp(178px,22vh,252px);
+    margin:0 auto;
+    padding:8px 2px 6px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    align-content:center;
+    justify-content:center;
+    gap:clamp(7px,1vw,11px);
+    position:relative;
+  }
+  .card-board.is-empty::after{
+    content:"这一局完成啦！";
+    color:#7b937f;font-weight:900;font-size:18px;letter-spacing:.08em;
+    animation:softPulse 1.4s ease-in-out infinite;
+  }
+  .term-card{
+    position:relative;
+    flex:0 0 auto;
+    width:clamp(78px,9vw,118px);
+    aspect-ratio:.94 / 1;
+    padding:8px 4px 7px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    border-radius:28px;
+    border:3px solid #efdba7;
+    background:
+      radial-gradient(circle at 28% 15%,rgba(255,255,255,.95),transparent 32%),
+      linear-gradient(155deg,#fffef9 0%,#fff7e1 66%,#ffedc2 100%);
+    color:#443a21;
+    box-shadow:0 7px 0 #e5c782,0 12px 20px rgba(91,76,31,.12),inset 0 1px 0 #fff;
+    cursor:grab;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    overflow:hidden;
+    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease;
+    animation:cardDeal .46s cubic-bezier(.2,.9,.3,1.12) backwards;
+    animation-delay:calc(var(--i,0) * 38ms);
+    will-change:transform;
+  }
+  .term-card::before{
+    content:"";position:absolute;left:12%;right:12%;top:4px;height:9px;border-radius:50%;
+    background:rgba(255,255,255,.72);filter:blur(1px);pointer-events:none;
+  }
+  .term-card::after{
+    content:"";position:absolute;right:-12px;bottom:-14px;width:48px;height:48px;border-radius:50%;
+    background:rgba(240,199,107,.18);pointer-events:none;
+  }
+  .term-card.selected{
+    border-color:#f2a736;
+    background:
+      radial-gradient(circle at 30% 14%,rgba(255,255,255,.98),transparent 34%),
+      linear-gradient(155deg,#fffef8 0%,#fff4cf 62%,#ffe6a8 100%);
+    box-shadow:0 0 0 5px rgba(242,167,54,.23),0 7px 0 #dca72f,0 15px 24px rgba(135,94,17,.18);
+    animation:selectedPulse 1.6s ease-in-out infinite;
+  }
+  .term-card.selected .term-icon{transform:scale(1.08) rotate(-4deg);}
+  .term-card.dragging{
+    cursor:grabbing;
+    z-index:60;
+    transition:none;
+    border-color:#edb23c;
+    box-shadow:0 25px 42px rgba(72,62,25,.28),0 0 0 6px rgba(242,167,54,.16);
+  }
+  .term-card.wrong{animation:cardShake .5s cubic-bezier(.36,.07,.19,.97) both;}
+  .term-card.locked{pointer-events:none;}
+  .term-icon{
+    font-size:clamp(27px,3.2vw,38px);
+    line-height:1;
+    filter:drop-shadow(0 3px 2px rgba(105,81,28,.14));
+    transition:transform .2s ease;
+    pointer-events:none;
+  }
+  .term-name{
+    font-size:clamp(19px,2.3vw,26px);
+    font-weight:900;
+    letter-spacing:.10em;
+    line-height:1.1;
+    text-indent:.10em;
+    color:#4a3b1d;
+    pointer-events:none;
+  }
+  .flying-card{
+    position:fixed !important;
+    z-index:1200 !important;
+    margin:0 !important;
+    pointer-events:none !important;
+    animation:none !important;
+    will-change:transform,opacity;
+    box-shadow:0 26px 50px rgba(55,55,20,.28) !important;
+  }
+  @keyframes cardDeal{from{opacity:0;transform:translateY(18px) scale(.88);}to{opacity:1;transform:translateY(0) scale(1);}}
+  @keyframes selectedPulse{
+    0%,100%{box-shadow:0 0 0 5px rgba(242,167,54,.22),0 7px 0 #dca72f,0 15px 24px rgba(135,94,17,.16);}
+    50%{box-shadow:0 0 0 8px rgba(242,167,54,.13),0 7px 0 #dca72f,0 18px 28px rgba(135,94,17,.2);}
+  }
+  @keyframes cardShake{
+    10%,90%{transform:translateX(-2px) rotate(-2deg);}
+    20%,80%{transform:translateX(4px) rotate(2deg);}
+    30%,50%,70%{transform:translateX(-8px) rotate(-3deg);}
+    40%,60%{transform:translateX(8px) rotate(3deg);}
+  }
+  @keyframes softPulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+  .board-tip{
+    max-width:620px;margin:2px auto 0;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    color:#879b8b;font-size:11px;font-weight:700;letter-spacing:.03em;
+    text-align:center;
+  }
+  .board-tip span{font-size:13px;}
+
+  /* ---------------- Baskets ---------------- */
+  .baskets-section{flex:0 0 auto;margin-top:auto;}
+  .basket-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:clamp(7px,1.2vw,12px);
+  }
+  .basket{
+    --base:#8ed08e;--soft:#e2f8dd;--deep:#337c47;--glow:rgba(72,156,82,.32);
+    position:relative;
+    min-height:clamp(112px,14.5vh,148px);
+    padding:11px 9px 8px;
+    border:0;
+    border-radius:20px 20px 27px 27px;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 2px,transparent 2px 15px),
+      repeating-linear-gradient(0deg,rgba(70,55,20,.055) 0 2px,transparent 2px 14px),
+      linear-gradient(180deg,var(--soft) 0%,var(--base) 100%);
+    color:var(--deep);
+    box-shadow:
+      inset 0 4px 0 rgba(255,255,255,.52),
+      inset 0 -8px 0 rgba(80,55,15,.08),
+      0 7px 0 var(--deep),
+      0 14px 24px rgba(44,78,48,.16);
+    cursor:pointer;
+    overflow:hidden;
+    text-align:left;
+    transition:transform .17s ease,box-shadow .17s ease,filter .17s ease;
+  }
+  .basket::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:9px;
+    background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.08));
+    border-bottom:2px solid rgba(255,255,255,.18);
+    pointer-events:none;
+  }
+  .basket::after{
+    content:"";position:absolute;left:9%;right:9%;bottom:6px;height:6px;border-radius:50%;
+    background:rgba(70,45,18,.10);filter:blur(2px);pointer-events:none;
+  }
+  .basket.spring{--base:#8bd28c;--soft:#e4f9df;--deep:#327b45;--glow:rgba(72,156,82,.32);}
+  .basket.summer{--base:#ffd064;--soft:#fff4c9;--deep:#975a08;--glow:rgba(218,156,24,.34);}
+  .basket.autumn{--base:#f4a06a;--soft:#ffe6d5;--deep:#93411f;--glow:rgba(208,102,49,.32);}
+  .basket.winter{--base:#8bc8e9;--soft:#e5f5ff;--deep:#246c92;--glow:rgba(55,142,184,.32);}
+  .basket:hover{transform:translateY(-3px);filter:brightness(1.025);}
+  .basket:active{transform:translateY(3px);}
+  .basket.drop-hover{
+    transform:translateY(-6px) scale(1.025);
+    box-shadow:
+      inset 0 4px 0 rgba(255,255,255,.6),
+      inset 0 -8px 0 rgba(80,55,15,.08),
+      0 9px 0 var(--deep),
+      0 0 0 6px rgba(255,255,255,.75),
+      0 20px 32px var(--glow);
+  }
+  .basket.correct-target{animation:basketHappy .55s ease;}
+  .basket.wrong-basket{animation:basketWrong .5s ease;}
+  .basket-grid.awaiting .basket:not(.drop-hover){
+    animation:basketAwait 1.55s ease-in-out infinite;
+  }
+  .basket-grid.awaiting .basket:nth-child(2){animation-delay:.12s;}
+  .basket-grid.awaiting .basket:nth-child(3){animation-delay:.24s;}
+  .basket-grid.awaiting .basket:nth-child(4){animation-delay:.36s;}
+  .basket-top{
+    display:flex;align-items:center;gap:7px;
+    position:relative;z-index:1;
+    padding:2px 3px 0;
+  }
+  .basket-icon{
+    width:31px;height:31px;flex:0 0 auto;
+    display:grid;place-items:center;
+    border-radius:11px;
+    background:rgba(255,255,255,.54);
+    box-shadow:inset 0 -2px 0 rgba(85,65,20,.08);
+    font-size:19px;line-height:1;
+  }
+  .basket-name{
+    display:inline-block;
+    font-size:clamp(25px,3vw,35px);
+    line-height:1;font-weight:900;
+    letter-spacing:.03em;
+    text-shadow:0 2px 0 rgba(255,255,255,.32);
+  }
+  .basket-sub{
+    display:block;
+    margin-top:5px;
+    font-size:10px;font-weight:900;letter-spacing:.16em;
+    opacity:.72;white-space:nowrap;
+  }
+  .basket-count{
+    margin-left:auto;flex:0 0 auto;
+    min-width:27px;height:27px;padding:0 6px;
+    display:grid;place-items:center;
+    border-radius:999px;
+    background:rgba(255,255,255,.78);
+    color:var(--deep);
+    font-size:13px;font-weight:900;line-height:1;
+    box-shadow:inset 0 -2px 0 rgba(66,48,14,.09);
+    transition:transform .2s;
+  }
+  .basket-count.pop{animation:countPop .38s cubic-bezier(.2,1.5,.4,1);}
+  .basket-items{
+    position:relative;z-index:1;
+    display:flex;flex-wrap:wrap;align-content:center;justify-content:center;
+    gap:3px;
+    min-height:34px;
+    margin-top:5px;
+    padding:2px 0 6px;
+  }
+  .basket-chip{
+    display:inline-flex;align-items:center;gap:2px;
+    max-width:100%;
+    padding:2px 5px 2px 4px;
+    border-radius:8px;
+    background:rgba(255,255,255,.90);
+    color:var(--deep);
+    box-shadow:0 2px 0 rgba(76,53,15,.12);
+    font-size:clamp(9px,1vw,12px);
+    font-weight:900;
+    line-height:1.25;
+    white-space:nowrap;
+    animation:chipPop .38s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  .basket-chip span{font-size:1.1em;line-height:1;}
+  .basket-hint{
+    position:relative;z-index:1;
+    display:block;
+    margin-top:auto;
+    text-align:center;
+    font-size:10px;font-weight:900;letter-spacing:.08em;
+    opacity:.62;
+  }
+  .basket.has-items .basket-hint{opacity:.40;}
+  @keyframes basketAwait{0%,100%{filter:brightness(1)}50%{filter:brightness(1.055)}}
+  @keyframes basketHappy{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px) scale(1.03)}65%{transform:translateY(-2px)}}
+  @keyframes basketWrong{0%,100%{transform:translateX(0);filter:none}20%{transform:translateX(-6px);filter:saturate(1.3)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  @keyframes chipPop{from{transform:scale(.45);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes countPop{0%{transform:scale(1)}50%{transform:scale(1.28)}100%{transform:scale(1)}}
+
+  /* ---------------- Modal basics ---------------- */
+  .modal-layer{
+    position:fixed;inset:0;z-index:100;
+    display:grid;place-items:center;
+    padding:clamp(12px,3vw,28px);
+    overflow:auto;
+    overscroll-behavior:contain;
+  }
+  .modal-backdrop{
+    position:absolute;inset:0;
+    background:rgba(21,55,37,.48);
+    backdrop-filter:blur(7px);
+    -webkit-backdrop-filter:blur(7px);
+    animation:fadeIn .2s ease both;
+  }
+  .modal-card{
+    position:relative;z-index:1;
+    width:min(470px,100%);
+    max-height:calc(100dvh - 24px);
+    overflow:auto;
+    padding:26px 24px 22px;
+    border-radius:32px;
+    border:3px solid #fff;
+    background:linear-gradient(180deg,#fffefb 0%,#fff9ea 100%);
+    box-shadow:0 30px 80px rgba(19,50,33,.34),inset 0 1px 0 #fff;
+    text-align:center;
+    animation:modalPop .4s cubic-bezier(.18,1.25,.35,1) both;
+  }
+  .modal-card::-webkit-scrollbar{width:8px;}
+  .modal-card::-webkit-scrollbar-thumb{background:#d9cba6;border-radius:99px;}
+  .modal-eyebrow{
+    margin:0 0 4px;
+    color:#2e8a4c;
+    font-size:12px;font-weight:900;letter-spacing:.20em;
+    text-transform:uppercase;
+  }
+  .modal-card h2{
+    margin:0;
+    color:#2b5d3d;
+    font-size:clamp(25px,3vw,31px);
+    line-height:1.2;
+    letter-spacing:.03em;
+  }
+  .correct-badge{
+    width:82px;height:82px;
+    margin:-58px auto 13px;
+    display:grid;place-items:center;
+    border-radius:50%;
+    border:5px solid #fff;
+    background:linear-gradient(145deg,#9bea8e,#4ab95d);
+    box-shadow:0 8px 0 #2e8a46,0 13px 24px rgba(39,118,58,.24);
+    color:#fff;
+    font-size:45px;font-weight:900;line-height:1;
+    animation:badgePop .55s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  .correct-badge span{transform:translateY(-2px);}
+  .term-reveal{
+    display:flex;align-items:center;gap:12px;
+    margin:14px 0 11px;
+    padding:11px 14px;
+    border-radius:20px;
+    border:2px solid #eadcb7;
+    background:#fffdf5;
+    text-align:left;
+    box-shadow:inset 0 -3px 0 rgba(152,125,60,.05);
+  }
+  .term-reveal-icon{
+    width:52px;height:52px;flex:0 0 auto;
+    display:grid;place-items:center;
+    border-radius:16px;
+    background:linear-gradient(145deg,#fff8dd,#ffedbb);
+    font-size:31px;line-height:1;
+    box-shadow:inset 0 -3px 0 rgba(159,124,38,.1);
+  }
+  .term-reveal-copy{min-width:0;flex:1;}
+  .term-reveal-name{
+    color:#3c3a23;
+    font-size:27px;font-weight:900;line-height:1.1;
+    letter-spacing:.08em;
+  }
+  .season-tag{
+    display:inline-flex;align-items:center;gap:3px;
+    margin-top:5px;
+    padding:3px 9px;
+    border-radius:999px;
+    font-size:12px;font-weight:900;letter-spacing:.06em;
+    background:#e8f7e4;color:#2e7b43;
+  }
+  .season-tag.spring{background:var(--spring-soft);color:var(--spring-deep);}
+  .season-tag.summer{background:var(--summer-soft);color:var(--summer-deep);}
+  .season-tag.autumn{background:var(--autumn-soft);color:var(--autumn-deep);}
+  .season-tag.winter{background:var(--winter-soft);color:var(--winter-deep);}
+  .term-explain{
+    margin:0 0 17px;
+    padding:12px 14px;
+    border-radius:16px;
+    background:#f8f6ea;
+    color:#52644f;
+    font-size:clamp(15px,1.8vw,17px);
+    font-weight:700;
+    line-height:1.75;
+    text-align:left;
+  }
+  .term-explain::before{
+    content:"小知识";display:block;margin-bottom:3px;
+    color:#a28039;font-size:10px;font-weight:900;letter-spacing:.16em;
+  }
+  .modal-progress{
+    margin:0 0 12px;
+    color:#869482;font-size:11px;font-weight:800;letter-spacing:.08em;
+  }
+  .modal-progress b{color:#2f7b45;font-size:15px;}
+  .primary-btn,.secondary-btn{
+    min-height:54px;width:100%;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border-radius:17px;
+    font-size:18px;font-weight:900;letter-spacing:.04em;
+    cursor:pointer;
+    transition:transform .14s,box-shadow .14s,filter .14s;
+  }
+  .primary-btn{
+    border:0;
+    background:linear-gradient(180deg,#4fbe67,#2e8e4a);
+    color:#fff;
+    box-shadow:0 6px 0 #21733a,0 11px 18px rgba(42,119,61,.2);
+    text-shadow:0 1px 0 rgba(25,85,44,.28);
+  }
+  .primary-btn:hover{filter:brightness(1.04);transform:translateY(-1px);}
+  .primary-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #21733a;}
+  .secondary-btn{
+    border:2px solid #d7e5d4;
+    background:#fff;
+    color:#39624a;
+    box-shadow:0 5px 0 #dce8d9;
+  }
+  .secondary-btn:hover{background:#f7fcf5;transform:translateY(-1px);}
+  .secondary-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #dce8d9;}
+  .correct-card{padding-top:26px;overflow:visible;}
+  .confetti{
+    position:absolute;top:-12px;
+    width:8px;height:14px;border-radius:2px;
+    pointer-events:none;z-index:3;
+    animation:confettiFly var(--dur,1.45s) cubic-bezier(.2,.65,.5,1) var(--delay,0s) forwards;
+  }
+  @keyframes confettiFly{
+    0%{transform:translate3d(0,-30px,0) rotate(0);opacity:1}
+    100%{transform:translate3d(var(--dx,0px),var(--dy,420px),0) rotate(var(--rot,540deg));opacity:0}
+  }
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes modalPop{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes badgePop{from{opacity:0;transform:scale(.3) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+
+  /* ---------------- Result ---------------- */
+  #resultModal{z-index:110;}
+  #resultModal .modal-backdrop{
+    background:rgba(18,45,29,.62);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+  }
+  .result-card{
+    position:relative;
+    width:min(660px,100%);
+    max-height:calc(100vh - 24px);
+    max-height:calc(100dvh - 24px);
+    padding:25px 26px 21px;
+    overflow:hidden;
+    border:3px solid #fff;
+    border-radius:34px;
+    background:
+      radial-gradient(circle at 11% 0%,rgba(255,232,155,.55),transparent 36%),
+      radial-gradient(circle at 96% 4%,rgba(196,238,192,.72),transparent 42%),
+      linear-gradient(180deg,#fffdf6 0%,#fff8e8 100%);
+    box-shadow:0 34px 90px rgba(16,50,31,.42),inset 0 1px 0 #fff;
+  }
+  .result-card::before{
+    content:"";position:absolute;inset:0 0 auto;height:8px;
+    border-radius:31px 31px 0 0;
+    background:linear-gradient(90deg,#76d18b,#ffd35c,#ff9f6c,#79c9eb);
+  }
+  .trophy{
+    position:relative;z-index:1;
+    width:88px;height:88px;margin:0 auto 4px;
+    display:grid;place-items:center;
+    border-radius:50%;
+    background:radial-gradient(circle at 34% 27%,#fffef2 0%,#ffe68d 42%,#f7b72c 100%);
+    border:5px solid #fff;
+    box-shadow:0 8px 0 #c88b12,0 16px 30px rgba(142,98,15,.24),inset 0 3px 0 rgba(255,255,255,.8);
+    font-size:46px;line-height:1;
+    transform:rotate(-3deg);
+    animation:trophyBounce .8s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .result-eyebrow{color:#a96a10;letter-spacing:.22em;margin-bottom:3px;}
+  .result-title{
+    font-size:clamp(29px,4vw,40px) !important;
+    color:#2b5d3d;
+    letter-spacing:.04em;
+    text-shadow:0 2px 0 #fff;
+  }
+  .star-row{
+    display:flex;align-items:flex-end;justify-content:center;gap:2px;
+    height:68px;margin:1px 0 0;
+  }
+  .result-star{
+    width:clamp(48px,6vw,62px);height:clamp(48px,6vw,62px);
+    fill:url(#starGold);
+    stroke:#b97908;stroke-width:3;
+    filter:drop-shadow(0 6px 0 #c7880b) drop-shadow(0 11px 8px rgba(142,98,15,.22));
+    transform-origin:center;
+    animation:starPop .62s cubic-bezier(.2,1.5,.35,1) both;
+    animation-delay:calc(var(--i) * .12s);
+  }
+  .result-star:nth-child(1){--rot:-9deg;margin-bottom:1px;}
+  .result-star:nth-child(2){--rot:0deg;margin-bottom:12px;width:clamp(56px,7vw,72px);height:clamp(56px,7vw,72px);}
+  .result-star:nth-child(3){--rot:9deg;margin-bottom:1px;}
+  .result-star.dim{
+    fill:#e9e2d3;stroke:#c6baa4;opacity:.64;
+    filter:drop-shadow(0 5px 0 #d4cab6) drop-shadow(0 9px 7px rgba(92,78,52,.14));
+  }
+  .result-star .star-shine{opacity:.4;}
+  .result-star.dim .star-shine{opacity:.12;}
+  .result-message{
+    max-width:470px;margin:1px auto 13px;
+    color:#617766;font-size:14px;font-weight:800;line-height:1.55;
+  }
+  .result-stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    margin:0 0 10px;
+  }
+  .result-stat{
+    position:relative;
+    padding:8px 5px 9px;
+    border-radius:18px;
+    border:2px solid #e8dfc7;
+    background:#fffdf7;
+    box-shadow:inset 0 2px 0 #fff,0 3px 0 rgba(74,98,79,.07);
+  }
+  .result-stat .rs-icon{display:block;margin-bottom:2px;font-size:17px;line-height:1;}
+  .result-stat strong{
+    display:flex;justify-content:center;align-items:baseline;gap:1px;
+    font-size:clamp(23px,3vw,30px);
+    line-height:1.05;
+    color:#2c6840;
+    font-variant-numeric:tabular-nums;
+  }
+  .result-stat strong em{font-style:normal;font-size:.46em;font-weight:900;opacity:.58;}
+  .result-stat small{display:block;margin-top:3px;color:#74877a;font-size:10px;font-weight:900;letter-spacing:.04em;}
+  .result-stat:nth-child(1){border-color:#c3e8b9;background:#f2fcef;}
+  .result-stat:nth-child(2){border-color:#ffd8c4;background:#fff8f2;}
+  .result-stat:nth-child(2) strong{color:#b85b32;}
+  .result-stat:nth-child(3){border-color:#cce7f5;background:#f6fcff;}
+  .result-stat:nth-child(3) strong{color:#1d698b;font-size:clamp(20px,2.5vw,25px);}
+  .result-stat:nth-child(4){border-color:#e3d3f1;background:#fbf7ff;}
+  .result-stat:nth-child(4) strong{color:#7a4f96;}
+  .result-summary{
+    display:flex;align-items:flex-start;gap:8px;
+    margin:0 0 13px;padding:9px 12px;
+    border:1.5px dashed #c9dfb9;border-radius:14px;
+    background:rgba(245,252,238,.92);
+    color:#4d6d55;font-size:12.5px;font-weight:800;line-height:1.5;text-align:left;
+  }
+  .result-summary .rs-leaf{font-size:16px;line-height:1.35;}
+  .result-summary b{color:#27663b;font-size:14px;}
+  .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .result-actions .primary-btn,.result-actions .secondary-btn{font-size:16px;padding:0 10px;}
+  @keyframes trophyBounce{from{opacity:0;transform:scale(.4) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(-3deg)}}
+  @keyframes starPop{
+    0%{opacity:0;transform:rotate(0deg) scale(.25) translateY(12px)}
+    70%{opacity:1;transform:rotate(var(--rot)) scale(1.1) translateY(-3px)}
+    100%{opacity:1;transform:rotate(var(--rot)) scale(1) translateY(0)}
+  }
+
+  /* ---------------- Atlas ---------------- */
+  #atlasModal{z-index:120;padding:clamp(8px,2vw,20px);}
+  .atlas-panel{
+    position:relative;z-index:1;
+    display:flex;flex-direction:column;
+    width:min(1080px,100%);
+    height:min(90vh,900px);
+    height:min(90dvh,900px);
+    overflow:hidden;
+    border-radius:30px;
+    border:3px solid #fff;
+    background:#fffdf6;
+    box-shadow:0 32px 80px rgba(17,47,31,.36);
+    animation:modalPop .35s cubic-bezier(.18,1.15,.35,1) both;
+  }
+  .atlas-header{
+    position:relative;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+    padding:18px 22px 16px;
+    border-bottom:2px solid #efe4c9;
+    background:
+      radial-gradient(circle at 6% 10%,rgba(255,255,255,.8),transparent 32%),
+      linear-gradient(110deg,#e7f8df 0%,#fff7d7 34%,#ffe8d7 67%,#e8f5ff 100%);
+  }
+  .atlas-header h2{
+    margin:0;
+    color:#285b3c;
+    font-size:clamp(23px,3vw,31px);
+    letter-spacing:.05em;
+  }
+  .atlas-header p{
+    margin:4px 0 0;
+    color:#617b68;
+    font-size:12px;font-weight:700;line-height:1.4;
+  }
+  .close-btn{
+    flex:0 0 auto;
+    width:44px;height:44px;
+    display:grid;place-items:center;
+    border-radius:14px;
+    border:2px solid #d8e4d5;
+    background:#fff;
+    color:#416a4e;
+    font-size:22px;font-weight:900;line-height:1;
+    box-shadow:0 3px 0 #d9e5d5;
+    cursor:pointer;
+    transition:transform .14s,background .14s,box-shadow .14s;
+  }
+  .close-btn:hover{background:#f5fbf2;transform:translateY(-1px);}
+  .close-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #d9e5d5;}
+  .atlas-body{
+    flex:1;
+    overflow:auto;
+    overscroll-behavior:contain;
+    padding:14px 16px 20px;
+    display:flex;flex-direction:column;gap:15px;
+    background:
+      radial-gradient(circle at 90% 15%,rgba(250,235,190,.18),transparent 28%),
+      #fffdf8;
+  }
+  .atlas-body::-webkit-scrollbar{width:11px;}
+  .atlas-body::-webkit-scrollbar-track{background:#f7f1df;border-radius:99px;}
+  .atlas-body::-webkit-scrollbar-thumb{background:#d9c89f;border:3px solid #f7f1df;border-radius:99px;}
+  .atlas-group{
+    --accent:#2f7b45;--soft:#e9f8e3;--border:#c6e5bd;
+    flex:0 0 auto;
+    border:2px solid var(--border);
+    border-radius:20px;
+    overflow:hidden;
+    background:#fff;
+    box-shadow:0 5px 14px rgba(74,96,59,.06);
+  }
+  .atlas-group.summer{--accent:#8f5709;--soft:#fff4cf;--border:#f0dc9c;}
+  .atlas-group.autumn{--accent:#923f20;--soft:#ffe5d4;--border:#f1c6a8;}
+  .atlas-group.winter{--accent:#1e668b;--soft:#e3f4ff;--border:#bedff1;}
+  .atlas-group-head{
+    display:flex;align-items:center;gap:9px;
+    padding:8px 12px;
+    background:var(--soft);
+    color:var(--accent);
+    border-bottom:2px solid var(--border);
+  }
+  .atlas-group-icon{font-size:22px;line-height:1;}
+  .atlas-group-name{font-size:20px;font-weight:900;letter-spacing:.08em;}
+  .atlas-group-sub{font-size:11px;font-weight:800;opacity:.72;letter-spacing:.10em;}
+  .atlas-group-count{
+    margin-left:auto;
+    padding:2px 8px;border-radius:999px;
+    background:rgba(255,255,255,.7);
+    font-size:10px;font-weight:900;letter-spacing:.05em;
+  }
+  .atlas-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px;
+    padding:9px;
+  }
+  .atlas-item{
+    display:flex;align-items:flex-start;gap:9px;
+    min-height:70px;
+    padding:9px 10px;
+    border:2px solid #eee6d3;
+    border-radius:14px;
+    background:#fffefa;
+    text-align:left;
+    cursor:pointer;
+    transition:transform .15s,border-color .15s,background .15s,box-shadow .15s;
+  }
+  .atlas-item:hover{
+    border-color:var(--border);
+    background:#fffef6;
+    transform:translateY(-2px);
+    box-shadow:0 5px 12px rgba(80,94,58,.08);
+  }
+  .atlas-item:active{transform:translateY(0);}
+  .atlas-item-icon{
+    flex:0 0 auto;
+    width:34px;height:34px;
+    display:grid;place-items:center;
+    border-radius:11px;
+    background:var(--soft);
+    font-size:21px;line-height:1;
+  }
+  .atlas-item-copy{min-width:0;flex:1;}
+  .atlas-item-name{
+    display:flex;align-items:center;gap:6px;
+    color:#3d503a;font-size:17px;font-weight:900;line-height:1.2;letter-spacing:.06em;
+  }
+  .atlas-item-name em{
+    font-style:normal;font-size:9px;font-weight:900;
+    color:var(--accent);
+    background:var(--soft);
+    border-radius:999px;
+    padding:1px 5px;
+    letter-spacing:0;
+  }
+  .atlas-item-desc{
+    display:block;
+    margin-top:3px;
+    color:#687b6a;font-size:12.5px;font-weight:700;line-height:1.55;
+  }
+  .atlas-footer{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 18px;
+    border-top:2px solid #eee3c8;
+    background:#fffdf7;
+  }
+  .atlas-footer p{
+    margin:0;color:#8a9788;font-size:11px;font-weight:700;line-height:1.4;
+  }
+  .atlas-back{
+    flex:0 0 auto;
+    width:auto;min-width:130px;min-height:46px;
+    padding:0 20px;
+    border:0;
+    border-radius:14px;
+    background:linear-gradient(180deg,#4fbe67,#2e8e4a);
+    color:#fff;
+    font-size:15px;font-weight:900;letter-spacing:.04em;
+    box-shadow:0 4px 0 #21733a;
+    cursor:pointer;
+    transition:transform .14s,box-shadow .14s;
+  }
+  .atlas-back:hover{transform:translateY(-1px);}
+  .atlas-back:active{transform:translateY(3px);box-shadow:0 1px 0 #21733a;}
+
+  /* ---------------- Detail ---------------- */
+  #detailModal{z-index:130;}
+  .detail-card{
+    width:min(410px,100%);
+    padding:26px 24px 22px;
+    overflow:hidden;
+  }
+  .detail-close{
+    position:absolute;top:12px;right:12px;
+    width:38px;height:38px;
+  }
+  .detail-icon{
+    width:82px;height:82px;
+    margin:2px auto 10px;
+    display:grid;place-items:center;
+    border-radius:26px;
+    background:linear-gradient(145deg,#fff9df,#ffedb4);
+    border:3px solid #fff;
+    box-shadow:0 6px 0 #e3c477,0 10px 20px rgba(120,92,30,.12);
+    font-size:48px;line-height:1;
+  }
+  .detail-card h2{
+    margin:2px 0 3px;
+    font-size:34px;
+    letter-spacing:.08em;
+    color:#354d31;
+  }
+  .detail-order{
+    margin:6px 0 12px;
+    color:#8b9888;font-size:11px;font-weight:800;letter-spacing:.05em;
+  }
+  .detail-desc{
+    margin:0 0 17px;
+    padding:14px 15px;
+    border-radius:16px;
+    background:#f8f5e9;
+    color:#4d624e;
+    font-size:17px;font-weight:700;line-height:1.8;
+    text-align:left;
+  }
+  .detail-desc::before{
+    content:"节气含义";display:block;margin-bottom:4px;
+    color:#a17d34;font-size:10px;font-weight:900;letter-spacing:.14em;
+  }
+
+  /* ---------------- Toast ---------------- */
+  .toast{
+    position:fixed;
+    top:50%;left:50%;
+    z-index:300;
+    min-width:210px;max-width:min(88vw,430px);
+    padding:15px 24px 14px;
+    border-radius:20px;
+    border:3px solid #ffc2a5;
+    background:#fffdf9;
+    color:#a84622;
+    font-size:clamp(18px,2.4vw,23px);
+    font-weight:900;
+    letter-spacing:.04em;
+    text-align:center;
+    box-shadow:0 18px 50px rgba(70,50,30,.22),0 5px 0 #f0b28e;
+    opacity:0;
+    pointer-events:none;
+    transform:translate(-50%,-38%) scale(.9);
+    transition:opacity .18s ease,transform .22s cubic-bezier(.2,1.35,.4,1);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  .toast .toast-emoji{margin-right:5px;}
+  .toast.info{border-color:#bfe3ba;color:#2f7847;box-shadow:0 18px 50px rgba(40,90,50,.18),0 5px 0 #a9d7a4;}
+
+  /* ---------------- Responsive ---------------- */
+  @media (max-width:900px){
+    .topbar{align-items:flex-start;flex-wrap:wrap;}
+    .brand{flex:1 1 270px;}
+    .hud{flex:1 1 auto;}
+    .card-board{max-width:720px;}
+    .atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:720px){
+    .app{padding:8px 8px 12px;gap:8px;}
+    .topbar{padding:9px;border-radius:21px;gap:8px;}
+    .brand-mark{width:45px;height:45px;border-radius:15px;font-size:25px;}
+    .brand-copy h1{font-size:23px;}
+    .brand-copy p{font-size:10px;margin-top:2px;}
+    .hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 48px 48px;gap:5px;width:100%;}
+    .stat{min-width:0;height:46px;padding:4px 6px;gap:4px;border-radius:13px;}
+    .stat-icon{font-size:15px;}
+    .stat-copy small{font-size:9px;}
+    .stat-copy strong{font-size:18px;margin-top:2px;}
+    .stat-time strong{font-size:15px;}
+    .hud-btn{width:48px;height:46px;padding:0;border-radius:13px;}
+    .hud-btn .btn-label{display:none;}
+    .hud-btn .btn-emoji{font-size:20px;}
+    .game-panel{padding:11px 9px 8px;border-radius:23px;}
+    .panel-head{gap:7px;margin-bottom:3px;}
+    .panel-head h2{font-size:17px;}
+    .helper-text{font-size:11.5px;min-height:17px;}
+    .progress-pill{padding:6px 9px 5px;}
+    .progress-pill b{font-size:19px;}
+    .card-board{min-height:210px;gap:7px;padding-top:2px;}
+    .term-card{width:clamp(70px,18vw,84px);border-radius:23px;border-width:2px;padding:6px 3px 5px;gap:3px;}
+    .term-icon{font-size:clamp(24px,6.5vw,30px);}
+    .term-name{font-size:clamp(17px,4.4vw,20px);}
+    .board-tip{font-size:10px;margin-top:0;}
+    .basket-grid{grid-template-columns:repeat(2,1fr);gap:7px;}
+    .basket{min-height:100px;padding:9px 8px 6px;border-radius:17px 17px 23px 23px;box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(80,55,15,.08),0 5px 0 var(--deep),0 10px 18px rgba(44,78,48,.15);}
+    .basket-top{gap:5px;}
+    .basket-icon{width:26px;height:26px;border-radius:9px;font-size:16px;}
+    .basket-name{font-size:26px;}
+    .basket-sub{font-size:8.5px;margin-top:4px;}
+    .basket-count{min-width:22px;height:22px;font-size:11px;}
+    .basket-items{min-height:25px;margin-top:2px;padding:1px 0 3px;gap:2px;}
+    .basket-chip{font-size:9px;padding:1px 4px 1px 3px;border-radius:6px;}
+    .basket-hint{font-size:9px;}
+    .modal-layer{padding:10px;}
+    .modal-card{padding:22px 17px 17px;border-radius:26px;}
+    .correct-badge{width:72px;height:72px;font-size:39px;margin-top:-52px;}
+    .term-reveal{padding:9px 11px;margin:12px 0 9px;}
+    .term-reveal-icon{width:47px;height:47px;font-size:28px;}
+    .term-reveal-name{font-size:24px;}
+    .term-explain{font-size:15px;padding:10px 12px;line-height:1.65;}
+    .primary-btn,.secondary-btn{min-height:51px;font-size:17px;}
+    .atlas-panel{height:calc(100dvh - 20px);max-height:none;border-radius:24px;}
+    .atlas-header{padding:13px 14px 12px;}
+    .atlas-header h2{font-size:23px;}
+    .atlas-header p{font-size:10px;}
+    .atlas-body{padding:10px 9px 16px;gap:11px;}
+    .atlas-grid{grid-template-columns:1fr;gap:5px;padding:7px;}
+    .atlas-item{min-height:60px;padding:7px 9px;}
+    .atlas-item-icon{width:30px;height:30px;font-size:18px;}
+    .atlas-item-name{font-size:16px;}
+    .atlas-item-desc{font-size:12px;line-height:1.55;}
+    .atlas-footer{padding:8px 12px;}
+    .atlas-footer p{display:none;}
+    .atlas-back{width:100%;min-height:46px;}
+    .result-card{padding:21px 15px 16px;border-radius:28px;}
+    .result-card::before{border-radius:25px 25px 0 0;}
+    .trophy{width:70px;height:70px;border-width:4px;font-size:37px;box-shadow:0 6px 0 #c88b12,0 12px 22px rgba(142,98,15,.22),inset 0 2px 0 rgba(255,255,255,.8);}
+    .result-title{font-size:27px !important;}
+    .star-row{height:55px;}
+    .result-star{width:46px;height:46px;}
+    .result-star:nth-child(2){width:54px;height:54px;margin-bottom:8px;}
+    .result-message{font-size:12.5px;margin-bottom:10px;}
+    .result-stats{grid-template-columns:repeat(2,1fr);gap:6px;}
+    .result-stat{padding:7px 4px 8px;}
+    .result-stat .rs-icon{font-size:15px;}
+    .result-summary{font-size:11.5px;padding:8px 10px;margin-bottom:10px;}
+    .result-actions{grid-template-columns:1fr;gap:7px;}
+  }
+  @media (max-width:420px){
+    .brand-copy p{display:none;}
+    .brand-copy h1{font-size:21px;}
+    .brand-mark{width:41px;height:41px;font-size:23px;}
+    .card-board{min-height:198px;}
+    .term-card{width:clamp(68px,17.2vw,80px);}
+    .basket{min-height:94px;}
+    .basket-sub{letter-spacing:.08em;}
+    .stat-copy small{letter-spacing:0;}
+    .toast{font-size:17px;padding:13px 18px;}
+  }
+  @media (max-height:700px) and (min-width:721px){
+    .topbar{padding-top:8px;padding-bottom:8px;}
+    .brand-mark{width:47px;height:47px;font-size:26px;}
+    .stat,.hud-btn{height:46px;}
+    .game-panel{padding-top:10px;padding-bottom:9px;}
+    .card-board{min-height:170px;}
+    .term-card{width:clamp(70px,7.4vw,94px);}
+    .basket{min-height:105px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+      scroll-behavior:auto !important;
+    }
+    .cloud-a,.cloud-b,.tree-sway,.flower-sway,.butterfly{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- 可复用图形：立体星星 -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="starGold" x1="0" y1="0" x2=".25" y2="1">
+      <stop offset="0" stop-color="#fff8c9"/>
+      <stop offset=".42" stop-color="#ffd75e"/>
+      <stop offset="1" stop-color="#eda016"/>
+    </linearGradient>
+    <symbol id="starShape" viewBox="0 0 100 100">
+      <path d="M50 6 L61.5 34.8 L93 37.3 L68.8 57.8 L77 88.5 L50 70.8 L23 88.5 L31.2 57.8 L7 37.3 L38.5 34.8 Z"/>
+      <path class="star-shine" d="M50 6 L61.5 34.8 L50 42.5 L38.5 34.8 Z" fill="#fffbe0" opacity=".8"/>
+      <path d="M50 42.5 L61.5 34.8 L77 88.5 L50 70.8 Z" fill="#c97f00" opacity=".2"/>
+      <path class="star-shine" d="M50 42.5 L38.5 34.8 L23 88.5 L50 70.8 Z" fill="#fff9d0" opacity=".26"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 社区小花园背景 -->
+<div class="scene" aria-hidden="true">
+<svg class="scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="s7sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcf2fb"/><stop offset=".55" stop-color="#eff8ef"/><stop offset="1" stop-color="#fbf3dd"/></linearGradient>
+    <radialGradient id="s7sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset=".4" stop-color="#ffedb5" stop-opacity=".42"/><stop offset="1" stop-color="#ffedb5" stop-opacity="0"/></radialGradient>
+    <linearGradient id="s7far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7f0df"/><stop offset="1" stop-color="#d3e5ca"/></linearGradient>
+    <linearGradient id="s7mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3e8c4"/><stop offset="1" stop-color="#b9d9aa"/></linearGradient>
+    <linearGradient id="s7meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ab"/><stop offset=".5" stop-color="#a2d493"/><stop offset="1" stop-color="#84c17c"/></linearGradient>
+    <linearGradient id="s7path" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcf3dc"/><stop offset=".55" stop-color="#f2e1bf"/><stop offset="1" stop-color="#e7d0aa"/></linearGradient>
+    <linearGradient id="s7water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9eef2"/><stop offset="1" stop-color="#7dc7d4"/></linearGradient>
+    <linearGradient id="s7wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99a70"/><stop offset="1" stop-color="#986b4b"/></linearGradient>
+    <linearGradient id="s7leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d79d"/><stop offset="1" stop-color="#67a86e"/></linearGradient>
+    <filter id="s7shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#35603a" flood-opacity=".13"/></filter>
+    <filter id="s7grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5" result="n"/><feColorMatrix in="n" type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".05"/></feComponentTransfer></filter>
+    <radialGradient id="s7vign" cx=".5" cy=".45" r=".78"><stop offset=".6" stop-color="#27563b" stop-opacity="0"/><stop offset="1" stop-color="#27563b" stop-opacity=".1"/></radialGradient>
+    <g id="s7cloud"><ellipse cx="0" cy="6" rx="56" ry="15" fill="#fff" opacity=".6"/><circle cx="-24" cy="-3" r="22" fill="#fff" opacity=".64"/><circle cx="5" cy="-10" r="27" fill="#fff" opacity=".68"/><circle cx="34" cy="0" r="19" fill="#fff" opacity=".6"/></g>
+    <g id="s7tuft"><path d="M0 0 C-2 -10 -7 -17 -12 -21 C-4 -17 1 -10 2 -3Z" fill="#5da364"/><path d="M2 0 C4 -14 9 -22 16 -26 C10 -16 7 -7 7 0Z" fill="#77b870"/><path d="M-2 0 C-1 -9 3 -15 7 -18 C4 -10 3 -5 3 0Z" fill="#4f9358"/></g>
+    <g id="fP">
+      <path d="M0 0 C-2 -10 -1 -20 0 -30" stroke="#5e9c64" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M0 -10 q-9 -5 -12 -10 q7 0 12 7z" fill="#6aac66"/><path d="M0 -17 q9 -5 12 -10 q-7 0 -12 7z" fill="#77b870"/>
+      <g transform="translate(0 -34)">
+        <circle cx="0" cy="-4.6" r="3.4" fill="#f3aec3"/><circle cx="-4.4" cy="-1.4" r="3.4" fill="#f3aec3"/><circle cx="4.4" cy="-1.4" r="3.4" fill="#f3aec3"/><circle cx="-2.7" cy="3.8" r="3.4" fill="#f3aec3"/><circle cx="2.7" cy="3.8" r="3.4" fill="#f3aec3"/>
+        <circle cx="0" cy="0" r="2.1" fill="#ffe3ea"/>
+      </g>
+    </g><g id="fG">
+      <path d="M0 0 C-2 -10 -1 -20 0 -30" stroke="#5e9c64" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M0 -10 q-9 -5 -12 -10 q7 0 12 7z" fill="#6aac66"/><path d="M0 -17 q9 -5 12 -10 q-7 0 -12 7z" fill="#77b870"/>
+      <g transform="translate(0 -34)">
+        <circle cx="0" cy="-4.6" r="3.4" fill="#f6c95d"/><circle cx="-4.4" cy="-1.4" r="3.4" fill="#f6c95d"/><circle cx="4.4" cy="-1.4" r="3.4" fill="#f6c95d"/><circle cx="-2.7" cy="3.8" r="3.4" fill="#f6c95d"/><circle cx="2.7" cy="3.8" r="3.4" fill="#f6c95d"/>
+        <circle cx="0" cy="0" r="2.1" fill="#fff0b8"/>
+      </g>
+    </g><g id="fO">
+      <path d="M0 0 C-2 -10 -1 -20 0 -30" stroke="#5e9c64" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M0 -10 q-9 -5 -12 -10 q7 0 12 7z" fill="#6aac66"/><path d="M0 -17 q9 -5 12 -10 q-7 0 -12 7z" fill="#77b870"/>
+      <g transform="translate(0 -34)">
+        <circle cx="0" cy="-4.6" r="3.4" fill="#ef9f70"/><circle cx="-4.4" cy="-1.4" r="3.4" fill="#ef9f70"/><circle cx="4.4" cy="-1.4" r="3.4" fill="#ef9f70"/><circle cx="-2.7" cy="3.8" r="3.4" fill="#ef9f70"/><circle cx="2.7" cy="3.8" r="3.4" fill="#ef9f70"/>
+        <circle cx="0" cy="0" r="2.1" fill="#ffd2b6"/>
+      </g>
+    </g><g id="fB">
+      <path d="M0 0 C-2 -10 -1 -20 0 -30" stroke="#5e9c64" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M0 -10 q-9 -5 -12 -10 q7 0 12 7z" fill="#6aac66"/><path d="M0 -17 q9 -5 12 -10 q-7 0 -12 7z" fill="#77b870"/>
+      <g transform="translate(0 -34)">
+        <circle cx="0" cy="-4.6" r="3.4" fill="#aacbe5"/><circle cx="-4.4" cy="-1.4" r="3.4" fill="#aacbe5"/><circle cx="4.4" cy="-1.4" r="3.4" fill="#aacbe5"/><circle cx="-2.7" cy="3.8" r="3.4" fill="#aacbe5"/><circle cx="2.7" cy="3.8" r="3.4" fill="#aacbe5"/>
+        <circle cx="0" cy="0" r="2.1" fill="#e3f1fb"/>
+      </g>
+    </g><g id="fW">
+      <path d="M0 0 C-2 -10 -1 -20 0 -30" stroke="#5e9c64" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M0 -10 q-9 -5 -12 -10 q7 0 12 7z" fill="#6aac66"/><path d="M0 -17 q9 -5 12 -10 q-7 0 -12 7z" fill="#77b870"/>
+      <g transform="translate(0 -34)">
+        <circle cx="0" cy="-4.6" r="3.4" fill="#fffaf0"/><circle cx="-4.4" cy="-1.4" r="3.4" fill="#fffaf0"/><circle cx="4.4" cy="-1.4" r="3.4" fill="#fffaf0"/><circle cx="-2.7" cy="3.8" r="3.4" fill="#fffaf0"/><circle cx="2.7" cy="3.8" r="3.4" fill="#fffaf0"/>
+        <circle cx="0" cy="0" r="2.1" fill="#f4c24f"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#s7sky)"/>
+  <circle cx="1090" cy="166" r="215" fill="url(#s7sun)"/><circle cx="1090" cy="166" r="54" fill="#fff7d2"/><circle cx="1090" cy="166" r="38" fill="#fffbe8" opacity=".92"/>
+  <use href="#s7cloud" transform="translate(210 146)"/><use href="#s7cloud" transform="translate(700 96) scale(.76)"/><use href="#s7cloud" transform="translate(1260 224) scale(.55)"/>
+
+  <path d="M0 396 C180 338 350 372 520 394 C700 418 850 358 1030 372 C1220 386 1320 346 1440 370 V900 H0Z" fill="url(#s7far)" opacity=".9"/>
+  <path d="M0 448 C180 400 350 432 530 448 C720 466 860 412 1040 426 C1220 440 1330 408 1440 428 V900 H0Z" fill="url(#s7mid)" opacity=".96"/>
+  <path d="M0 520 C200 472 360 508 540 516 C730 524 880 480 1060 494 C1240 508 1340 480 1440 498 V900 H0Z" fill="url(#s7meadow)"/>
+
+  <path d="M704 900 C692 824 724 766 748 712 C766 672 752 650 748 626 L790 626 C800 654 816 682 792 724 C766 776 802 838 822 900Z" fill="url(#s7path)" opacity=".95"/>
+  <path d="M724 884 C716 824 740 774 760 728" fill="none" stroke="#fff8e7" stroke-width="4.5" opacity=".4" stroke-linecap="round"/>
+
+  <g opacity=".95">
+    <path d="M10 788 C40 746 126 734 218 752 C294 767 320 804 284 832 C234 860 112 854 46 834 C12 822 0 808 10 788Z" fill="url(#s7water)"/>
+    <path d="M36 788 C74 766 146 762 206 776" fill="none" stroke="#effcff" stroke-width="6" opacity=".38" stroke-linecap="round"/>
+    <ellipse cx="88" cy="802" rx="22" ry="8" fill="#69ad67"/><ellipse cx="88" cy="802" rx="10" ry="3.4" fill="#f5c6d7"/>
+    <ellipse cx="176" cy="818" rx="16" ry="6" fill="#5fa361"/>
+    <g stroke="#6d9f65" stroke-width="4" stroke-linecap="round" fill="none"><path d="M226 798 C224 772 230 754 238 740"/><path d="M242 804 C244 780 250 764 258 754"/></g>
+    <g fill="#f8f4e8"><ellipse cx="132" cy="790" rx="11" ry="7"/><circle cx="142" cy="783" r="6"/><path d="M123 797 l-4 6 h26 l-4 -6z" fill="#f2b95f"/></g>
+  </g>
+
+  <g fill="#87bd78" opacity=".96">
+    <ellipse cx="40" cy="636" rx="46" ry="34"/><ellipse cx="108" cy="630" rx="44" ry="32"/><ellipse cx="176" cy="636" rx="46" ry="34"/><ellipse cx="244" cy="630" rx="42" ry="31"/><ellipse cx="308" cy="638" rx="44" ry="33"/>
+    <ellipse cx="372" cy="630" rx="40" ry="30"/><ellipse cx="432" cy="638" rx="42" ry="32"/><ellipse cx="494" cy="630" rx="42" ry="31"/><ellipse cx="556" cy="638" rx="40" ry="30"/><ellipse cx="616" cy="632" rx="38" ry="29"/>
+    <ellipse cx="834" cy="632" rx="38" ry="29"/><ellipse cx="894" cy="638" rx="40" ry="30"/><ellipse cx="956" cy="630" rx="42" ry="31"/><ellipse cx="1018" cy="638" rx="42" ry="32"/><ellipse cx="1080" cy="630" rx="40" ry="30"/>
+    <ellipse cx="1142" cy="638" rx="44" ry="33"/><ellipse cx="1208" cy="630" rx="44" ry="32"/><ellipse cx="1276" cy="638" rx="46" ry="34"/><ellipse cx="1344" cy="630" rx="44" ry="32"/><ellipse cx="1410" cy="638" rx="46" ry="34"/>
+  </g>
+  <g fill="#a8d495" opacity=".65"><ellipse cx="76" cy="622" rx="24" ry="13"/><ellipse cx="212" cy="616" rx="26" ry="12"/><ellipse cx="344" cy="622" rx="20" ry="10"/><ellipse cx="466" cy="616" rx="24" ry="11"/><ellipse cx="582" cy="622" rx="20" ry="10"/><ellipse cx="862" cy="622" rx="20" ry="10"/><ellipse cx="986" cy="616" rx="24" ry="11"/><ellipse cx="1112" cy="622" rx="20" ry="10"/><ellipse cx="1244" cy="616" rx="26" ry="12"/><ellipse cx="1376" cy="622" rx="20" ry="10"/></g>
+  <g fill="#f7d9e5" opacity=".7"><circle cx="108" cy="618" r="3"/><circle cx="244" cy="612" r="3"/><circle cx="432" cy="620" r="3"/><circle cx="894" cy="620" r="3"/><circle cx="1080" cy="612" r="3"/><circle cx="1276" cy="620" r="3"/></g>
+
+  <g filter="url(#s7shadow)">
+    <path d="M682 626 h104 v-12 h-104z" fill="#f8f1df"/>
+    <path d="M690 614 v50 M716 614 v50 M742 614 v50 M768 614 v50" stroke="#d9c5a5" stroke-width="5" stroke-linecap="round"/>
+    <path d="M674 666 h120" stroke="#d9c5a5" stroke-width="6" stroke-linecap="round"/>
+    <path d="M672 626 l-12 -14 M796 626 l12 -14" stroke="#d9c5a5" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#s7shadow)">
+    <path d="M1000 704 h132 v12 h-132z" fill="url(#s7wood)"/>
+    <path d="M1012 676 h108 v10 h-108z" fill="url(#s7wood)"/>
+    <path d="M1012 676 l-4 40 h8 l4 -40z" fill="#8f6345"/><path d="M1112 676 l4 40 h-8 l-4 -40z" fill="#8f6345"/>
+    <path d="M1026 704 l-4 38 h8 l4 -38z" fill="#875c40"/><path d="M1098 704 l4 38 h-8 l-4 -38z" fill="#875c40"/>
+    <path d="M1012 686 h108" stroke="#d2a078" stroke-width="3" opacity=".55"/>
+  </g>
+
+  <g filter="url(#s7shadow)">
+    <path d="M96 806 C92 748 94 700 100 660" fill="none" stroke="#8a6047" stroke-width="17" stroke-linecap="round"/>
+    <path d="M100 700 C70 676 52 650 44 620" fill="none" stroke="#8a6047" stroke-width="8" stroke-linecap="round"/>
+    <path d="M100 684 C132 662 150 638 158 612" fill="none" stroke="#8a6047" stroke-width="8" stroke-linecap="round"/>
+    <g fill="url(#s7leaf)"><circle cx="92" cy="634" r="36"/><circle cx="52" cy="614" r="34"/><circle cx="136" cy="608" r="36"/><circle cx="166" cy="638" r="28"/><circle cx="60" cy="660" r="28"/></g>
+    <g fill="#f6c1d3" opacity=".8"><circle cx="74" cy="600" r="6"/><circle cx="120" cy="588" r="5"/><circle cx="150" cy="612" r="5"/><circle cx="46" cy="636" r="4"/></g>
+  </g>
+
+  <g filter="url(#s7shadow)">
+    <path d="M1348 794 l-34 -64 h76z" fill="#6d9e79"/><path d="M1350 756 l-28 -54 h64z" fill="#79ab82"/><path d="M1350 722 l-22 -42 h50z" fill="#86b78d"/><path d="M1354 794 v34" stroke="#8a6047" stroke-width="10" stroke-linecap="round"/>
+  </g>
+
+  <g><use href="#fP" transform="translate(289 713) scale(0.99) rotate(7.0)"/>
+<use href="#fP" transform="translate(321 695) scale(0.98) rotate(2.1)"/>
+<use href="#fP" transform="translate(333 781) scale(0.79) rotate(-3.4)"/>
+<use href="#fP" transform="translate(179 670) scale(0.96) rotate(4.2)"/>
+<use href="#fP" transform="translate(327 766) scale(1.00) rotate(-6.9)"/>
+<use href="#fP" transform="translate(106 701) scale(1.12) rotate(4.5)"/>
+<use href="#fP" transform="translate(50 721) scale(0.76) rotate(-4.1)"/>
+<use href="#fP" transform="translate(113 735) scale(0.72) rotate(-7.0)"/>
+<use href="#fP" transform="translate(51 688) scale(0.69) rotate(-3.3)"/>
+<use href="#fP" transform="translate(28 712) scale(0.73) rotate(-5.5)"/>
+<use href="#fP" transform="translate(171 728) scale(0.92) rotate(5.1)"/>
+<use href="#fP" transform="translate(114 673) scale(0.89) rotate(-2.2)"/>
+<use href="#fP" transform="translate(276 681) scale(1.11) rotate(-8.7)"/>
+<use href="#fP" transform="translate(250 691) scale(0.90) rotate(2.0)"/>
+<use href="#fP" transform="translate(20 677) scale(0.96) rotate(4.1)"/>
+<use href="#fP" transform="translate(182 710) scale(1.11) rotate(8.3)"/>
+<use href="#fP" transform="translate(174 664) scale(0.84) rotate(5.5)"/>
+<use href="#fP" transform="translate(120 680) scale(0.72) rotate(3.8)"/>
+<use href="#fP" transform="translate(222 714) scale(0.97) rotate(4.7)"/>
+<use href="#fP" transform="translate(340 818) scale(0.86) rotate(5.6)"/>
+<use href="#fP" transform="translate(326 825) scale(1.04) rotate(1.6)"/>
+<use href="#fP" transform="translate(86 678) scale(0.77) rotate(1.5)"/>
+<use href="#fP" transform="translate(205 698) scale(0.73) rotate(8.1)"/>
+<use href="#fP" transform="translate(350 789) scale(0.62) rotate(7.9)"/>
+<use href="#fP" transform="translate(288 686) scale(0.64) rotate(-8.6)"/>
+<use href="#fP" transform="translate(86 681) scale(0.83) rotate(5.4)"/>
+<use href="#fP" transform="translate(341 803) scale(1.09) rotate(-8.7)"/>
+<use href="#fG" transform="translate(370 824) scale(0.97) rotate(-3.1)"/>
+<use href="#fG" transform="translate(404 723) scale(0.81) rotate(-0.1)"/>
+<use href="#fG" transform="translate(496 698) scale(0.67) rotate(-5.3)"/>
+<use href="#fG" transform="translate(404 679) scale(0.85) rotate(-6.7)"/>
+<use href="#fG" transform="translate(595 764) scale(0.88) rotate(2.5)"/>
+<use href="#fG" transform="translate(435 664) scale(0.66) rotate(-2.9)"/>
+<use href="#fG" transform="translate(471 708) scale(0.79) rotate(6.0)"/>
+<use href="#fG" transform="translate(370 745) scale(0.83) rotate(-3.9)"/>
+<use href="#fG" transform="translate(574 703) scale(0.64) rotate(-6.1)"/>
+<use href="#fG" transform="translate(646 726) scale(0.69) rotate(8.5)"/>
+<use href="#fG" transform="translate(551 842) scale(0.81) rotate(5.6)"/>
+<use href="#fG" transform="translate(380 705) scale(1.07) rotate(0.3)"/>
+<use href="#fG" transform="translate(592 733) scale(1.11) rotate(-7.6)"/>
+<use href="#fG" transform="translate(545 696) scale(0.73) rotate(6.9)"/>
+<use href="#fG" transform="translate(490 814) scale(0.78) rotate(4.1)"/>
+<use href="#fG" transform="translate(626 779) scale(0.75) rotate(3.0)"/>
+<use href="#fG" transform="translate(638 812) scale(0.87) rotate(-1.8)"/>
+<use href="#fG" transform="translate(396 806) scale(0.71) rotate(-5.1)"/>
+<use href="#fG" transform="translate(377 691) scale(0.83) rotate(-0.4)"/>
+<use href="#fG" transform="translate(418 741) scale(1.04) rotate(-7.3)"/>
+<use href="#fG" transform="translate(406 759) scale(1.13) rotate(7.5)"/>
+<use href="#fG" transform="translate(530 677) scale(1.11) rotate(8.9)"/>
+<use href="#fG" transform="translate(623 761) scale(0.83) rotate(1.6)"/>
+<use href="#fG" transform="translate(592 849) scale(0.90) rotate(0.1)"/>
+<use href="#fG" transform="translate(456 763) scale(0.92) rotate(-3.9)"/>
+<use href="#fG" transform="translate(498 834) scale(0.75) rotate(-4.4)"/>
+<use href="#fG" transform="translate(455 823) scale(0.79) rotate(5.9)"/>
+<use href="#fG" transform="translate(632 826) scale(1.07) rotate(-5.5)"/>
+<use href="#fG" transform="translate(496 816) scale(0.76) rotate(1.8)"/>
+<use href="#fG" transform="translate(615 837) scale(0.82) rotate(-6.9)"/>
+<use href="#fG" transform="translate(377 720) scale(0.93) rotate(-4.0)"/>
+<use href="#fG" transform="translate(602 784) scale(0.97) rotate(5.9)"/>
+<use href="#fG" transform="translate(461 783) scale(0.82) rotate(-3.8)"/>
+<use href="#fG" transform="translate(401 810) scale(1.12) rotate(-8.4)"/>
+<use href="#fG" transform="translate(571 672) scale(0.85) rotate(-3.3)"/>
+<use href="#fG" transform="translate(624 742) scale(0.91) rotate(-2.6)"/>
+<use href="#fG" transform="translate(440 706) scale(0.65) rotate(-8.7)"/>
+<use href="#fG" transform="translate(524 800) scale(1.00) rotate(-4.3)"/>
+<use href="#fG" transform="translate(649 675) scale(0.86) rotate(-3.0)"/>
+<use href="#fG" transform="translate(419 843) scale(1.02) rotate(-6.6)"/>
+<use href="#fG" transform="translate(418 814) scale(0.83) rotate(-3.6)"/>
+<use href="#fG" transform="translate(452 722) scale(0.95) rotate(-3.4)"/>
+<use href="#fG" transform="translate(536 672) scale(0.92) rotate(1.5)"/>
+<use href="#fG" transform="translate(459 825) scale(1.14) rotate(2.8)"/>
+<use href="#fG" transform="translate(485 692) scale(0.97) rotate(-3.8)"/>
+<use href="#fG" transform="translate(415 761) scale(0.73) rotate(2.5)"/>
+<use href="#fO" transform="translate(897 797) scale(1.16) rotate(-3.3)"/>
+<use href="#fO" transform="translate(1007 726) scale(1.15) rotate(-5.9)"/>
+<use href="#fO" transform="translate(956 801) scale(1.13) rotate(4.8)"/>
+<use href="#fO" transform="translate(953 736) scale(0.97) rotate(2.7)"/>
+<use href="#fO" transform="translate(969 796) scale(1.04) rotate(7.9)"/>
+<use href="#fO" transform="translate(972 826) scale(1.03) rotate(-2.2)"/>
+<use href="#fO" transform="translate(1020 729) scale(1.08) rotate(6.8)"/>
+<use href="#fO" transform="translate(1045 833) scale(1.01) rotate(-0.0)"/>
+<use href="#fO" transform="translate(884 781) scale(1.12) rotate(-2.5)"/>
+<use href="#fO" transform="translate(864 804) scale(1.13) rotate(-5.3)"/>
+<use href="#fO" transform="translate(845 681) scale(0.93) rotate(6.0)"/>
+<use href="#fO" transform="translate(873 810) scale(0.65) rotate(-5.2)"/>
+<use href="#fO" transform="translate(952 804) scale(0.90) rotate(3.4)"/>
+<use href="#fO" transform="translate(903 732) scale(0.91) rotate(-9.0)"/>
+<use href="#fO" transform="translate(861 727) scale(0.99) rotate(-5.5)"/>
+<use href="#fO" transform="translate(872 848) scale(0.98) rotate(-1.6)"/>
+<use href="#fO" transform="translate(1015 796) scale(1.08) rotate(1.1)"/>
+<use href="#fO" transform="translate(921 735) scale(0.76) rotate(-2.4)"/>
+<use href="#fO" transform="translate(838 724) scale(0.71) rotate(-8.6)"/>
+<use href="#fO" transform="translate(1049 764) scale(0.63) rotate(0.6)"/>
+<use href="#fO" transform="translate(854 752) scale(1.15) rotate(8.6)"/>
+<use href="#fO" transform="translate(913 809) scale(0.90) rotate(-7.6)"/>
+<use href="#fO" transform="translate(914 814) scale(1.06) rotate(4.0)"/>
+<use href="#fO" transform="translate(1069 732) scale(1.01) rotate(5.7)"/>
+<use href="#fO" transform="translate(1052 825) scale(1.11) rotate(-2.9)"/>
+<use href="#fO" transform="translate(908 778) scale(0.69) rotate(-3.5)"/>
+<use href="#fO" transform="translate(906 699) scale(0.72) rotate(2.7)"/>
+<use href="#fO" transform="translate(890 671) scale(1.07) rotate(8.0)"/>
+<use href="#fO" transform="translate(867 790) scale(0.67) rotate(-5.0)"/>
+<use href="#fO" transform="translate(851 782) scale(0.93) rotate(5.8)"/>
+<use href="#fO" transform="translate(982 804) scale(1.11) rotate(1.5)"/>
+<use href="#fO" transform="translate(868 691) scale(1.10) rotate(5.8)"/>
+<use href="#fO" transform="translate(978 841) scale(1.07) rotate(-1.7)"/>
+<use href="#fO" transform="translate(857 741) scale(1.13) rotate(7.0)"/>
+<use href="#fO" transform="translate(926 833) scale(1.11) rotate(6.1)"/>
+<use href="#fO" transform="translate(1012 744) scale(0.80) rotate(8.3)"/>
+<use href="#fO" transform="translate(1041 793) scale(1.12) rotate(-4.1)"/>
+<use href="#fO" transform="translate(956 846) scale(0.69) rotate(-1.3)"/>
+<use href="#fB" transform="translate(1429 691) scale(1.05) rotate(4.5)"/>
+<use href="#fB" transform="translate(1177 848) scale(1.06) rotate(-6.6)"/>
+<use href="#fB" transform="translate(1429 828) scale(0.89) rotate(-8.5)"/>
+<use href="#fB" transform="translate(1358 771) scale(1.04) rotate(-7.6)"/>
+<use href="#fB" transform="translate(1253 814) scale(1.03) rotate(-5.9)"/>
+<use href="#fB" transform="translate(1201 746) scale(0.88) rotate(8.8)"/>
+<use href="#fB" transform="translate(1409 660) scale(0.97) rotate(-6.5)"/>
+<use href="#fB" transform="translate(1385 760) scale(1.12) rotate(7.4)"/>
+<use href="#fB" transform="translate(1409 692) scale(0.66) rotate(4.9)"/>
+<use href="#fB" transform="translate(1248 808) scale(0.87) rotate(-1.5)"/>
+<use href="#fB" transform="translate(1341 730) scale(0.90) rotate(-1.8)"/>
+<use href="#fB" transform="translate(1320 674) scale(0.88) rotate(1.4)"/>
+<use href="#fB" transform="translate(1324 831) scale(0.83) rotate(8.3)"/>
+<use href="#fB" transform="translate(1330 733) scale(0.93) rotate(-2.5)"/>
+<use href="#fB" transform="translate(1313 665) scale(1.12) rotate(-2.5)"/>
+<use href="#fB" transform="translate(1205 710) scale(1.09) rotate(-2.2)"/>
+<use href="#fB" transform="translate(1403 713) scale(0.81) rotate(8.1)"/>
+<use href="#fB" transform="translate(1383 838) scale(0.68) rotate(-7.8)"/>
+<use href="#fB" transform="translate(1327 724) scale(0.68) rotate(-7.3)"/>
+<use href="#fB" transform="translate(1199 719) scale(0.99) rotate(8.8)"/>
+<use href="#fB" transform="translate(1146 811) scale(0.95) rotate(6.6)"/>
+<use href="#fB" transform="translate(1429 834) scale(0.69) rotate(4.3)"/>
+<use href="#fB" transform="translate(1354 732) scale(0.64) rotate(4.7)"/>
+<use href="#fB" transform="translate(1304 804) scale(1.04) rotate(4.2)"/>
+<use href="#fB" transform="translate(1103 839) scale(1.16) rotate(-2.7)"/>
+<use href="#fB" transform="translate(1358 838) scale(0.86) rotate(-3.0)"/>
+<use href="#fB" transform="translate(1295 808) scale(0.85) rotate(3.6)"/>
+<use href="#fB" transform="translate(1416 731) scale(1.13) rotate(-6.5)"/>
+<use href="#fB" transform="translate(1292 818) scale(0.85) rotate(-3.9)"/>
+<use href="#fB" transform="translate(1184 729) scale(0.84) rotate(-1.5)"/>
+<use href="#fB" transform="translate(1172 773) scale(0.74) rotate(-4.3)"/>
+<use href="#fB" transform="translate(1248 833) scale(0.77) rotate(-5.7)"/>
+<use href="#fB" transform="translate(1355 771) scale(0.69) rotate(8.5)"/>
+<use href="#fB" transform="translate(1157 780) scale(0.75) rotate(5.9)"/>
+<use href="#fB" transform="translate(1215 780) scale(1.07) rotate(3.7)"/>
+<use href="#fB" transform="translate(1195 717) scale(0.95) rotate(0.5)"/>
+<use href="#fB" transform="translate(1334 673) scale(0.66) rotate(-8.9)"/>
+<use href="#fB" transform="translate(1365 693) scale(1.04) rotate(-0.8)"/>
+<use href="#fB" transform="translate(1416 781) scale(1.09) rotate(-7.2)"/>
+<use href="#fB" transform="translate(1395 733) scale(0.64) rotate(6.4)"/>
+<use href="#fB" transform="translate(1168 784) scale(0.63) rotate(-1.1)"/>
+<use href="#fB" transform="translate(1248 745) scale(1.08) rotate(-3.8)"/>
+<use href="#fB" transform="translate(1401 690) scale(1.16) rotate(-3.9)"/>
+<use href="#fB" transform="translate(1321 837) scale(1.00) rotate(6.4)"/>
+<use href="#fB" transform="translate(1118 844) scale(0.64) rotate(3.2)"/>
+<use href="#fW" transform="translate(1180 810) scale(0.85) rotate(2.1)"/>
+<use href="#fW" transform="translate(1412 718) scale(0.92) rotate(6.1)"/>
+<use href="#fW" transform="translate(629 705) scale(0.90) rotate(7.1)"/>
+<use href="#fW" transform="translate(1046 838) scale(0.85) rotate(8.6)"/>
+<use href="#fW" transform="translate(1373 800) scale(0.85) rotate(-4.0)"/>
+<use href="#fW" transform="translate(1106 733) scale(0.68) rotate(-3.4)"/>
+<use href="#fW" transform="translate(449 687) scale(0.64) rotate(-4.5)"/>
+<use href="#fW" transform="translate(318 683) scale(0.85) rotate(6.5)"/>
+<use href="#fW" transform="translate(482 801) scale(0.90) rotate(-9.4)"/>
+<use href="#fW" transform="translate(1153 771) scale(0.78) rotate(6.7)"/>
+<use href="#fW" transform="translate(379 772) scale(0.62) rotate(6.5)"/>
+<use href="#fW" transform="translate(590 832) scale(0.93) rotate(5.9)"/>
+<use href="#fW" transform="translate(164 722) scale(0.81) rotate(8.8)"/>
+<use href="#fW" transform="translate(898 741) scale(0.88) rotate(-0.7)"/>
+<use href="#fW" transform="translate(847 757) scale(0.93) rotate(2.3)"/>
+<use href="#fW" transform="translate(582 709) scale(0.76) rotate(-4.7)"/>
+<use href="#fW" transform="translate(1359 717) scale(0.78) rotate(-9.9)"/>
+<use href="#fW" transform="translate(441 791) scale(0.76) rotate(3.3)"/>
+<use href="#fW" transform="translate(374 837) scale(0.82) rotate(-9.4)"/>
+<use href="#fW" transform="translate(1196 709) scale(0.73) rotate(3.0)"/>
+<use href="#fW" transform="translate(1284 709) scale(0.69) rotate(0.3)"/>
+<use href="#fW" transform="translate(978 759) scale(0.84) rotate(9.8)"/>
+<use href="#fW" transform="translate(1136 818) scale(0.93) rotate(-3.3)"/>
+<use href="#fW" transform="translate(363 793) scale(0.89) rotate(6.0)"/>
+<use href="#fP" transform="translate(60 850) scale(1.90) rotate(2.4)"/>
+<use href="#fP" transform="translate(118 876) scale(1.55) rotate(-2.9)"/>
+<use href="#fB" transform="translate(1330 854) scale(1.85) rotate(-5.7)"/>
+<use href="#fB" transform="translate(1380 884) scale(1.50) rotate(-6.0)"/>
+<use href="#fG" transform="translate(380 866) scale(1.70) rotate(-1.9)"/>
+<use href="#fG" transform="translate(430 892) scale(1.45) rotate(-1.5)"/>
+<use href="#fO" transform="translate(990 856) scale(1.80) rotate(0.5)"/>
+<use href="#fO" transform="translate(1046 888) scale(1.50) rotate(-0.6)"/></g>
+
+  <g fill="none" stroke="#5b9d63" stroke-width="2.4" stroke-linecap="round" opacity=".55">
+    <path d="M330 860 q4 -15 10 -22"/><path d="M350 864 q-2 -17 6 -26"/><path d="M560 872 q4 -15 10 -22"/><path d="M580 876 q-2 -17 6 -26"/><path d="M880 864 q4 -15 10 -22"/><path d="M900 868 q-2 -17 6 -26"/>
+  </g>
+  <use href="#s7tuft" transform="translate(300 886) scale(1.1)"/><use href="#s7tuft" transform="translate(354 894) scale(.9)"/><use href="#s7tuft" transform="translate(900 888) scale(1.05)"/><use href="#s7tuft" transform="translate(960 896) scale(.85)"/><use href="#s7tuft" transform="translate(1240 894) scale(1.05)"/>
+
+  <g fill="none" stroke="#4a7d61" stroke-width="2" stroke-linecap="round" opacity=".4"><path d="M330 252 q9 -8 18 0 q9 -8 18 0"/><path d="M380 232 q7 -6 14 0 q7 -6 14 0"/><path d="M960 212 q8 -7 16 0 q8 -7 16 0"/></g>
+  <g fill="none" stroke="#f2a7b8" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M560 610 q9 -9 18 0 q9 -9 18 0"/><path d="M900 626 q7 -7 14 0 q7 -7 14 0"/></g>
+  <g fill="#f6c24f" opacity=".85"><circle cx="606" cy="636" r="5"/><circle cx="934" cy="646" r="5"/></g>
+
+  <rect width="1440" height="900" filter="url(#s7grain)" opacity=".55"/>
+  <rect width="1440" height="900" fill="url(#s7vign)"/>
+</svg>
+<div class="scene-vignette"></div>
+</div>
+
+<!-- 游戏主体 -->
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🌱</div>
+      <div class="brand-copy">
+        <h1>节气小园丁</h1>
+        <p>社区小花园 · 二十四节气分类乐</p>
+      </div>
+    </div>
+
+    <div class="hud" aria-label="游戏数据">
+      <div class="stat stat-correct" id="correctStat">
+        <span class="stat-icon" aria-hidden="true">🌟</span>
+        <span class="stat-copy"><small>正确</small><strong id="correctCount">0</strong></span>
+      </div>
+      <div class="stat stat-wrong" id="wrongStat">
+        <span class="stat-icon" aria-hidden="true">💪</span>
+        <span class="stat-copy"><small>错误尝试</small><strong id="wrongCount">0</strong></span>
+      </div>
+      <div class="stat stat-time">
+        <span class="stat-icon" aria-hidden="true">⏱️</span>
+        <span class="stat-copy"><small>用时</small><strong id="timerText">00:00</strong></span>
+      </div>
+      <button class="hud-btn" id="atlasBtn" type="button" aria-label="打开二十四节气图鉴" title="打开二十四节气图鉴">
+        <span class="btn-emoji" aria-hidden="true">📖</span><span class="btn-label">图鉴</span>
+      </button>
+      <button class="hud-btn reset" id="resetBtn" type="button" aria-label="重新开始本局游戏" title="重新开始本局游戏">
+        <span class="btn-emoji" aria-hidden="true">🔄</span><span class="btn-label">重新开始</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="game-panel" aria-labelledby="gameTitle">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <h2 id="gameTitle">把节气送回季节篮子</h2>
+          <p class="helper-text" id="helperText" aria-live="polite">拖一拖卡片，或者先点卡片、再点篮子。</p>
+        </div>
+        <div class="progress-pill" aria-label="本局进度">
+          <b id="progressNum">0</b><span>/ 10</span>
+        </div>
+      </div>
+
+      <div class="card-board" id="cardBoard" aria-label="待分类的节气卡片区域"></div>
+
+      <div class="board-tip"><span aria-hidden="true">🌼</span> 不确定也没关系，大胆试一试，试错也是学习呀！</div>
+    </section>
+
+    <section class="baskets-section" aria-label="春夏秋冬四个季节篮子">
+      <div class="basket-grid" id="basketGrid"></div>
+    </section>
+  </main>
+</div>
+
+<!-- 正确弹窗 -->
+<div class="modal-layer" id="correctModal" hidden>
+  <div class="modal-backdrop" aria-hidden="true"></div>
+  <div class="modal-card correct-card" role="dialog" aria-modal="true" aria-labelledby="correctTitle" aria-describedby="correctDesc">
+    <div class="correct-badge" aria-hidden="true"><span>✓</span></div>
+    <p class="modal-eyebrow">分类正确</p>
+    <h2 id="correctTitle">太棒了！</h2>
+    <div class="term-reveal">
+      <div class="term-reveal-icon" id="correctIcon" aria-hidden="true">🌱</div>
+      <div class="term-reveal-copy">
+        <div class="term-reveal-name" id="correctName">立春</div>
+        <div class="season-tag spring" id="correctSeason">春季</div>
+      </div>
+    </div>
+    <p class="term-explain" id="correctDesc">春回大地，万物复苏，春季开始。</p>
+    <p class="modal-progress">已经送回 <b id="correctStep">1</b> / 10 个节气朋友</p>
+    <button class="primary-btn" id="continueBtn" type="button">继续 <span aria-hidden="true">→</span></button>
+  </div>
+</div>
+
+<!-- 结果面板 -->
+<div class="modal-layer" id="resultModal" hidden>
+  <div class="modal-backdrop" aria-hidden="true"></div>
+  <div class="modal-card result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <p class="modal-eyebrow result-eyebrow">本局成绩单</p>
+    <h2 class="result-title" id="resultTitle">全部完成！</h2>
+    <div class="star-row" id="resultStars" aria-label="本局星星评价"></div>
+    <p class="result-message" id="resultMessage">你把十位节气朋友都送回了家，真棒！</p>
+    <div class="result-stats" aria-label="本局成绩">
+      <div class="result-stat"><span class="rs-icon" aria-hidden="true">🌼</span><strong><span id="finalCorrect">10</span><em>/10</em></strong><small>正确分类</small></div>
+      <div class="result-stat"><span class="rs-icon" aria-hidden="true">💪</span><strong id="finalWrong">0</strong><small>错误尝试</small></div>
+      <div class="result-stat"><span class="rs-icon" aria-hidden="true">⏱️</span><strong id="finalTime">00:00</strong><small>完成用时</small></div>
+      <div class="result-stat"><span class="rs-icon" aria-hidden="true">🎯</span><strong id="finalAccuracy">100%</strong><small>正确率</small></div>
+    </div>
+    <div class="result-summary" id="resultSummary">
+      <span class="rs-leaf" aria-hidden="true">🌿</span>
+      <span>本局 10 张卡片：<b>10</b> 张一次答对，<b>0</b> 张试错后答对。</span>
+    </div>
+    <div class="result-actions">
+      <button class="primary-btn" id="playAgainBtn" type="button">再玩一次</button>
+      <button class="secondary-btn" id="resultAtlasBtn" type="button">查看24节气图鉴</button>
+    </div>
+  </div>
+</div>
+
+<!-- 二十四节气图鉴 -->
+<div class="modal-layer" id="atlasModal" hidden>
+  <div class="modal-backdrop" id="atlasBackdrop" aria-hidden="true"></div>
+  <div class="atlas-panel" role="dialog" aria-modal="true" aria-labelledby="atlasTitle">
+    <header class="atlas-header">
+      <div>
+        <p class="modal-eyebrow" style="color:#2c7b48;">边玩边学</p>
+        <h2 id="atlasTitle">二十四节气图鉴</h2>
+        <p>按春、夏、秋、冬分组，点一点任意节气，认识它的小秘密。</p>
+      </div>
+      <button class="close-btn" id="atlasCloseBtn" type="button" aria-label="关闭图鉴">✕</button>
+    </header>
+    <div class="atlas-body" id="atlasBody"></div>
+    <footer class="atlas-footer">
+      <p>🌿 每个季节有 6 个节气，一共 24 个。</p>
+      <button class="atlas-back" id="atlasBackBtn" type="button">回到游戏</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 节气详情 -->
+<div class="modal-layer" id="detailModal" hidden>
+  <div class="modal-backdrop" id="detailBackdrop" aria-hidden="true"></div>
+  <div class="modal-card detail-card" role="dialog" aria-modal="true" aria-labelledby="detailName" aria-describedby="detailDesc">
+    <button class="close-btn detail-close" id="detailCloseBtn" type="button" aria-label="关闭节气详情">✕</button>
+    <div class="detail-icon" id="detailIcon" aria-hidden="true">🌱</div>
+    <div class="season-tag spring" id="detailSeason">春季</div>
+    <h2 id="detailName">立春</h2>
+    <p class="detail-order" id="detailOrder">春季第 1 个节气</p>
+    <p class="detail-desc" id="detailDesc">春回大地，万物复苏，春季开始。</p>
+    <button class="primary-btn" id="detailOkBtn" type="button">学会啦</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="assertive"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= 数据层 ================= */
+  const SEASONS = [
+    { key:'spring', name:'春', full:'春季', icon:'🌸', motto:'万物生', color:'#2f7b45' },
+    { key:'summer', name:'夏', full:'夏季', icon:'☀️', motto:'万物长', color:'#965a08' },
+    { key:'autumn', name:'秋', full:'秋季', icon:'🍁', motto:'万物收', color:'#954022' },
+    { key:'winter', name:'冬', full:'冬季', icon:'❄️', motto:'万物藏', color:'#1f668c' }
+  ];
+
+  const TERMS = [
+    { name:'立春', season:'春', icon:'🌱', desc:'春季的第一个节气。天气慢慢回暖，小草探头，树木发芽，农民开始准备春耕。' },
+    { name:'雨水', season:'春', icon:'🌧️', desc:'降雨渐渐增多，冰雪融化，空气湿润。草木吸饱水分，悄悄长出嫩芽。' },
+    { name:'惊蛰', season:'春', icon:'🐛', desc:'春雷响起，惊醒了冬眠的小动物。虫子们爬出泥土，田野变得热闹起来。' },
+    { name:'春分', season:'春', icon:'🌸', desc:'白天和黑夜差不多一样长。春意正浓，桃花开放，正是踏青、放风筝的好时候。' },
+    { name:'清明', season:'春', icon:'🌿', desc:'天气清爽明朗，草木长得茂盛。人们扫墓祭祖，也会到郊外踏青、放风筝。' },
+    { name:'谷雨', season:'春', icon:'🌾', desc:'“雨生百谷”，雨水滋润庄稼。农民忙着播种、插秧，这是春季最后一个节气。' },
+
+    { name:'立夏', season:'夏', icon:'☀️', desc:'夏季开始，气温升高，雷雨增多。庄稼和树木进入生长旺季，处处绿意浓浓。' },
+    { name:'小满', season:'夏', icon:'🌾', desc:'麦子的籽粒渐渐饱满，但还没有完全成熟。田野里一片将熟未熟的青黄色。' },
+    { name:'芒种', season:'夏', icon:'🌱', desc:'有芒的麦子成熟，要忙着收割；稻子也要赶紧播种，所以又叫“忙种”。' },
+    { name:'夏至', season:'夏', icon:'🌞', desc:'一年中白天最长的一天。炎热的夏天到了，要记得多喝水、注意防暑。' },
+    { name:'小暑', season:'夏', icon:'🌻', desc:'天气开始炎热，但还没有到最热的时候。蝉儿鸣叫，荷花盛开，夏天正浓。' },
+    { name:'大暑', season:'夏', icon:'🔥', desc:'一年中最热的时期，雷雨频繁。要注意防晒、补水，午后尽量减少户外活动。' },
+
+    { name:'立秋', season:'秋', icon:'🍃', desc:'秋季开始，暑气还没有完全消退，但早晚渐渐凉快，树叶也开始变色。' },
+    { name:'处暑', season:'秋', icon:'🌤️', desc:'“处”是结束的意思，炎热的暑天到此结束。天气转凉，秋意慢慢显现。' },
+    { name:'白露', season:'秋', icon:'💧', desc:'昼夜温差变大，清晨的露水凝结在草叶上，晶莹发白，所以叫“白露”。' },
+    { name:'秋分', season:'秋', icon:'🍁', desc:'白天和黑夜再次等长。秋高气爽，稻谷金黄，是庆祝丰收的好时节。' },
+    { name:'寒露', season:'秋', icon:'🌫️', desc:'露水更凉，快要凝结成霜。菊花开放，枫叶变红，深秋悄悄来临。' },
+    { name:'霜降', season:'秋', icon:'🍂', desc:'天气越来越冷，开始出现白霜。草木凋零，这是秋季的最后一个节气。' },
+
+    { name:'立冬', season:'冬', icon:'🧣', desc:'冬季开始，万物收藏，动物准备冬眠。天气转冷，要添衣保暖，注意进补。' },
+    { name:'小雪', season:'冬', icon:'🌨️', desc:'开始下雪，但雪量还不大。天气越来越冷，地面偶尔会铺上一层薄雪。' },
+    { name:'大雪', season:'冬', icon:'⛄', desc:'降雪增多，地面积起厚厚的雪。寒冬来临，要防寒防滑，注意保暖。' },
+    { name:'冬至', season:'冬', icon:'🥟', desc:'一年中白天最短的一天。北方吃饺子，南方吃汤圆，从这天开始“数九”。' },
+    { name:'小寒', season:'冬', icon:'🧤', desc:'天气寒冷，但还没有冷到极点。北风呼啸，要注意手脚和耳朵的保暖。' },
+    { name:'大寒', season:'冬', icon:'🧊', desc:'一年中最冷的时期，也是冬季最后一个节气。熬过大寒，春天就要来了。' }
+  ];
+
+  const TOTAL_CARDS = 10;
+  const SEASON_ORDER = ['春','夏','秋','冬'];
+  const metaBySeason = Object.fromEntries(SEASONS.map(s => [s.name, s]));
+
+  /* ================= 元素引用 ================= */
+  const app = document.getElementById('app');
+  const cardBoard = document.getElementById('cardBoard');
+  const basketGrid = document.getElementById('basketGrid');
+  const helperText = document.getElementById('helperText');
+  const progressNum = document.getElementById('progressNum');
+  const correctCountEl = document.getElementById('correctCount');
+  const wrongCountEl = document.getElementById('wrongCount');
+  const timerText = document.getElementById('timerText');
+  const correctStat = document.getElementById('correctStat');
+  const wrongStat = document.getElementById('wrongStat');
+  const resetBtn = document.getElementById('resetBtn');
+  const atlasBtn = document.getElementById('atlasBtn');
+
+  const correctModal = document.getElementById('correctModal');
+  const correctIcon = document.getElementById('correctIcon');
+  const correctName = document.getElementById('correctName');
+  const correctSeason = document.getElementById('correctSeason');
+  const correctDesc = document.getElementById('correctDesc');
+  const correctStep = document.getElementById('correctStep');
+  const continueBtn = document.getElementById('continueBtn');
+
+  const resultModal = document.getElementById('resultModal');
+  const finalCorrect = document.getElementById('finalCorrect');
+  const finalWrong = document.getElementById('finalWrong');
+  const finalTime = document.getElementById('finalTime');
+  const finalAccuracy = document.getElementById('finalAccuracy');
+  const resultStars = document.getElementById('resultStars');
+  const resultMessage = document.getElementById('resultMessage');
+  const resultSummary = document.getElementById('resultSummary');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+  const resultAtlasBtn = document.getElementById('resultAtlasBtn');
+
+  const atlasModal = document.getElementById('atlasModal');
+  const atlasBackdrop = document.getElementById('atlasBackdrop');
+  const atlasBody = document.getElementById('atlasBody');
+  const atlasCloseBtn = document.getElementById('atlasCloseBtn');
+  const atlasBackBtn = document.getElementById('atlasBackBtn');
+
+  const detailModal = document.getElementById('detailModal');
+  const detailBackdrop = document.getElementById('detailBackdrop');
+  const detailCloseBtn = document.getElementById('detailCloseBtn');
+  const detailOkBtn = document.getElementById('detailOkBtn');
+  const detailIcon = document.getElementById('detailIcon');
+  const detailSeason = document.getElementById('detailSeason');
+  const detailName = document.getElementById('detailName');
+  const detailOrder = document.getElementById('detailOrder');
+  const detailDesc = document.getElementById('detailDesc');
+
+  const toast = document.getElementById('toast');
+
+  /* ================= 状态 ================= */
+  const state = {
+    roundTerms: [],
+    correct: 0,
+    wrong: 0,
+    mistakeTerms: new Set(),
+    finished: false,
+    interactionLocked: false,
+    selectedCard: null,
+    drag: null,
+    timerStarted: false,
+    timerRunning: false,
+    timerAccum: 0,
+    timerStamp: 0,
+    atlasWasRunning: false,
+    atlasReturnFocus: null,
+    detailReturnFocus: null
+  };
+
+  let toastTimer = 0;
+  let timerInterval = 0;
+  let roundSeed = 0;
+
+  const INITIAL_HELPER = '拖一拖卡片，或者先点卡片、再点篮子。';
+
+  /* ================= 工具函数 ================= */
+  function shuffle(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function pickRoundTerms() {
+    const chosen = [];
+    SEASON_ORDER.forEach(seasonName => {
+      const pool = TERMS.filter(t => t.season === seasonName);
+      chosen.push(pool[Math.floor(Math.random() * pool.length)]);
+    });
+
+    const chosenNames = new Set(chosen.map(t => t.name));
+    const rest = shuffle(TERMS.filter(t => !chosenNames.has(t.name)));
+    chosen.push(...rest.slice(0, TOTAL_CARDS - chosen.length));
+    return shuffle(chosen);
+  }
+
+  function formatTime(ms) {
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+  }
+
+  function setHelper(message) {
+    helperText.textContent = message;
+  }
+
+  function isAnyModalOpen() {
+    return !correctModal.hidden || !resultModal.hidden || !atlasModal.hidden || !detailModal.hidden;
+  }
+
+  function getTopModalLayer() {
+    if (!detailModal.hidden) return detailModal;
+    if (!atlasModal.hidden) return atlasModal;
+    if (!resultModal.hidden) return resultModal;
+    if (!correctModal.hidden) return correctModal;
+    return null;
+  }
+
+  function syncInertAndScroll() {
+    const atlasOpen = !atlasModal.hidden;
+    const detailOpen = !detailModal.hidden;
+    const resultOpen = !resultModal.hidden;
+    const correctOpen = !correctModal.hidden;
+    const anyOpen = atlasOpen || detailOpen || resultOpen || correctOpen;
+
+    app.inert = anyOpen;
+    resultModal.inert = atlasOpen || detailOpen;
+    atlasModal.inert = detailOpen;
+    document.body.classList.toggle('modal-open', anyOpen);
+  }
+
+  function focusFirst(modal) {
+    const preferred = modal.querySelector('[data-autofocus]');
+    const target = preferred || modal.querySelector('button:not([disabled])');
+    if (target) window.setTimeout(() => target.focus({ preventScroll: true }), 30);
+  }
+
+  function showToast(message, variant) {
+    window.clearTimeout(toastTimer);
+    toast.className = 'toast' + (variant === 'info' ? ' info' : '');
+    toast.innerHTML = '<span class="toast-emoji" aria-hidden="true">' + (variant === 'info' ? '🌿' : '💪') + '</span>' + message;
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 1450);
+  }
+
+  function hideToast() {
+    window.clearTimeout(toastTimer);
+    toast.classList.remove('show');
+  }
+
+  function popStat(el) {
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
+    window.setTimeout(() => el.classList.remove('bump'), 430);
+  }
+
+  /* ================= 计时器 ================= */
+  function updateTimerDisplay() {
+    timerText.textContent = formatTime(state.timerAccum + (state.timerRunning ? performance.now() - state.timerStamp : 0));
+  }
+
+  function ensureTimerStarted() {
+    if (state.finished) return;
+    if (!state.timerStarted) {
+      state.timerStarted = true;
+      state.timerRunning = true;
+      state.timerStamp = performance.now();
+    }
+  }
+
+  function pauseTimer() {
+    if (!state.timerRunning) return;
+    state.timerAccum += performance.now() - state.timerStamp;
+    state.timerRunning = false;
+    updateTimerDisplay();
+  }
+
+  function resumeTimer() {
+    if (state.finished || !state.timerStarted || state.timerRunning) return;
+    if (isAnyModalOpen()) return;
+    state.timerStamp = performance.now();
+    state.timerRunning = true;
+  }
+
+  function resetTimer() {
+    state.timerStarted = false;
+    state.timerRunning = false;
+    state.timerAccum = 0;
+    state.timerStamp = 0;
+    timerText.textContent = '00:00';
+  }
+
+  function getElapsed() {
+    return state.timerAccum + (state.timerRunning ? performance.now() - state.timerStamp : 0);
+  }
+
+  /* ================= 渲染篮子 ================= */
+  function renderBaskets() {
+    basketGrid.innerHTML = '';
+    SEASONS.forEach(meta => {
+      const basket = document.createElement('button');
+      basket.type = 'button';
+      basket.className = 'basket ' + meta.key;
+      basket.dataset.season = meta.name;
+      basket.setAttribute('aria-label', meta.full + '篮子，已收集 0 个节气。可拖入卡片，或先选卡片再点这里。');
+
+      const top = document.createElement('span');
+      top.className = 'basket-top';
+      top.innerHTML =
+        '<span class="basket-icon" aria-hidden="true">' + meta.icon + '</span>' +
+        '<span><span class="basket-name">' + meta.name + '</span><span class="basket-sub">' + meta.full + '</span></span>' +
+        '<span class="basket-count" aria-hidden="true">0</span>';
+
+      const items = document.createElement('span');
+      items.className = 'basket-items';
+      items.setAttribute('aria-hidden', 'true');
+
+      const hint = document.createElement('span');
+      hint.className = 'basket-hint';
+      hint.textContent = '拖到这里';
+
+      basket.append(top, items, hint);
+      basket.addEventListener('click', () => onBasketClick(basket));
+      basketGrid.appendChild(basket);
+    });
+  }
+
+  function getBasketCount(basket) {
+    return basket.querySelectorAll('.basket-chip').length;
+  }
+
+  function updateBasketAria(basket) {
+    const meta = metaBySeason[basket.dataset.season];
+    const count = getBasketCount(basket);
+    basket.setAttribute(
+      'aria-label',
+      meta.full + '篮子，已收集 ' + count + ' 个节气。可拖入卡片，或先选卡片再点这里。'
+    );
+  }
+
+  function addBasketChip(basket, term) {
+    const items = basket.querySelector('.basket-items');
+    const chip = document.createElement('span');
+    chip.className = 'basket-chip';
+    chip.title = term.name + '：' + term.desc;
+    chip.innerHTML = '<span aria-hidden="true">' + term.icon + '</span>' + term.name;
+    items.appendChild(chip);
+
+    basket.classList.add('has-items');
+    const count = getBasketCount(basket);
+    const countEl = basket.querySelector('.basket-count');
+    countEl.textContent = String(count);
+    countEl.classList.remove('pop');
+    void countEl.offsetWidth;
+    countEl.classList.add('pop');
+    updateBasketAria(basket);
+  }
+
+  function clearBasketChips() {
+    basketGrid.querySelectorAll('.basket').forEach(basket => {
+      basket.querySelector('.basket-items').innerHTML = '';
+      basket.querySelector('.basket-count').textContent = '0';
+      basket.classList.remove('has-items', 'drop-hover', 'correct-target', 'wrong-basket');
+      updateBasketAria(basket);
+    });
+    basketGrid.classList.remove('awaiting');
+  }
+
+  /* ================= 渲染卡片 ================= */
+  function createCard(term, index) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'term-card';
+    card.style.setProperty('--i', String(index));
+    card.setAttribute('aria-label', '节气卡片：' + term.name + '。可拖到季节篮子，也可以先点卡片再点篮子。');
+    card.setAttribute('aria-pressed', 'false');
+    card._term = term;
+    card.innerHTML =
+      '<span class="term-icon" aria-hidden="true">' + term.icon + '</span>' +
+      '<span class="term-name">' + term.name + '</span>';
+
+    bindCardEvents(card);
+    return card;
+  }
+
+  function renderRound() {
+    cardBoard.innerHTML = '';
+    state.roundTerms.forEach((term, index) => {
+      cardBoard.appendChild(createCard(term, index));
+    });
+    cardBoard.classList.remove('is-empty');
+  }
+
+  function updateHUD() {
+    correctCountEl.textContent = String(state.correct);
+    wrongCountEl.textContent = String(state.wrong);
+    progressNum.textContent = String(state.correct);
+  }
+
+  /* ================= 选择与拖拽 ================= */
+  function clearSelection() {
+    if (state.selectedCard) {
+      state.selectedCard.classList.remove('selected');
+      state.selectedCard.setAttribute('aria-pressed', 'false');
+    }
+    state.selectedCard = null;
+    basketGrid.classList.remove('awaiting');
+    basketGrid.querySelectorAll('.basket.drop-hover').forEach(b => b.classList.remove('drop-hover'));
+  }
+
+  function selectCard(card) {
+    if (!card || state.interactionLocked || state.finished || isAnyModalOpen()) return;
+    ensureTimerStarted();
+
+    if (state.selectedCard === card) {
+      clearSelection();
+      setHelper(INITIAL_HELPER);
+      return;
+    }
+
+    clearSelection();
+    state.selectedCard = card;
+    card.classList.add('selected');
+    card.setAttribute('aria-pressed', 'true');
+    basketGrid.classList.add('awaiting');
+    setHelper('已选中「' + card._term.name + '」，再点一个季节篮子吧！');
+    try { card.focus({ preventScroll: true }); } catch (err) { /* 忽略旧浏览器 */ }
+  }
+
+  function onBasketClick(basket) {
+    if (state.interactionLocked || state.finished || isAnyModalOpen()) return;
+    if (state.drag) return;
+
+    if (!state.selectedCard) {
+      showToast('先点一张节气卡片，再点篮子哦～', 'info');
+      setHelper('先点一张节气卡片，再来点季节篮子。');
+      return;
+    }
+
+    const card = state.selectedCard;
+    attemptPlace(card, basket);
+  }
+
+  function bindCardEvents(card) {
+    card.addEventListener('pointerdown', onCardPointerDown);
+    card.addEventListener('pointermove', onCardPointerMove);
+    card.addEventListener('pointerup', onCardPointerUp);
+    card.addEventListener('pointercancel', onCardPointerCancel);
+    card.addEventListener('click', event => {
+      // 键盘和读屏软件触发的 click 没有鼠标点击计数，交给点击选择逻辑。
+      event.preventDefault();
+      if (event.detail === 0 && !state.interactionLocked && !isAnyModalOpen()) {
+        selectCard(card);
+      }
+    });
+  }
+
+  function onCardPointerDown(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    const card = event.currentTarget;
+    if (state.interactionLocked || state.finished || isAnyModalOpen() || card.classList.contains('locked')) return;
+
+    event.preventDefault();
+    ensureTimerStarted();
+
+    state.drag = {
+      card,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+      lastDx: 0,
+      lastDy: 0
+    };
+
+    try { card.setPointerCapture(event.pointerId); } catch (err) { /* 忽略 */ }
+  }
+
+  function onCardPointerMove(event) {
+    const drag = state.drag;
+    if (!drag || drag.pointerId !== event.pointerId || drag.card !== event.currentTarget) return;
+
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+
+    if (!drag.moved && Math.hypot(dx, dy) > 7) {
+      drag.moved = true;
+      clearSelection();
+      drag.card.classList.add('dragging');
+      drag.card.style.zIndex = '60';
+      const panel = drag.card.closest('.game-panel');
+      if (panel) panel.classList.add('drag-active');
+      basketGrid.classList.add('awaiting');
+      setHelper('把它放进你认为是正确的季节篮子吧！');
+    }
+
+    if (drag.moved) {
+      event.preventDefault();
+      drag.lastDx = dx;
+      drag.lastDy = dy;
+      const tilt = Math.max(-7, Math.min(7, dx * 0.035));
+      drag.card.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.055) rotate(' + tilt + 'deg)';
+      highlightBasketAt(event.clientX, event.clientY);
+    }
+  }
+
+  function onCardPointerUp(event) {
+    const drag = state.drag;
+    if (!drag || drag.pointerId !== event.pointerId || drag.card !== event.currentTarget) return;
+
+    const card = drag.card;
+    const wasMoved = drag.moved;
+    const basket = wasMoved ? basketAtPoint(event.clientX, event.clientY) : null;
+
+    try { card.releasePointerCapture(event.pointerId); } catch (err) { /* 忽略 */ }
+
+    state.drag = null;
+    clearDragHighlights();
+
+    if (!wasMoved) {
+      card.classList.remove('dragging');
+      card.style.zIndex = '';
+      card.style.transform = '';
+      selectCard(card);
+      return;
+    }
+
+    if (basket) {
+      // 保持 transform 直到飞行克隆完成测量，卡片会飞向篮子。
+      attemptPlace(card, basket);
+    } else {
+      snapCardBack(card);
+      setHelper('卡片回到原位啦，再试一次吧。');
+    }
+  }
+
+  function onCardPointerCancel(event) {
+    const drag = state.drag;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const card = drag.card;
+    state.drag = null;
+    clearDragHighlights();
+    snapCardBack(card);
+  }
+
+  function clearDragHighlights() {
+    basketGrid.classList.remove('awaiting');
+    basketGrid.querySelectorAll('.basket.drop-hover').forEach(b => b.classList.remove('drop-hover'));
+    const panel = cardBoard.closest('.game-panel');
+    if (panel) panel.classList.remove('drag-active');
+  }
+
+  function highlightBasketAt(x, y) {
+    const basket = basketAtPoint(x, y);
+    basketGrid.querySelectorAll('.basket.drop-hover').forEach(b => {
+      if (b !== basket) b.classList.remove('drop-hover');
+    });
+    if (basket) basket.classList.add('drop-hover');
+  }
+
+  function basketAtPoint(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    // 用 elementsFromPoint 而不是 elementFromPoint：拖动时卡片会跟着指针，
+    // 可能正盖在篮子上方；要穿透卡片找到下面的篮子。
+    const stack = document.elementsFromPoint
+      ? document.elementsFromPoint(x, y)
+      : [document.elementFromPoint(x, y)];
+    for (const el of stack) {
+      if (!el) continue;
+      const basket = el.closest('.basket');
+      if (basket) return basket;
+    }
+    return null;
+  }
+
+  function snapCardBack(card) {
+    const current = card.style.transform || 'none';
+    card.classList.remove('dragging');
+    card.style.zIndex = '';
+    card.style.transform = '';
+    if (current !== 'none' && typeof card.animate === 'function') {
+      card.animate(
+        [{ transform: current }, { transform: 'none' }],
+        { duration: 240, easing: 'cubic-bezier(.2,.85,.35,1)' }
+      );
+    }
+  }
+
+  /* ================= 对错判定 ================= */
+  function attemptPlace(card, basket) {
+    if (!card || !basket || state.interactionLocked || state.finished) return;
+    if (!card.isConnected || card.classList.contains('locked')) return;
+
+    ensureTimerStarted();
+    const isCorrect = card._term.season === basket.dataset.season;
+
+    if (isCorrect) {
+      handleCorrect(card, basket);
+    } else {
+      handleWrong(card, basket);
+    }
+  }
+
+  function handleWrong(card, basket) {
+    state.wrong += 1;
+    if (card._term) state.mistakeTerms.add(card._term.name);
+    updateHUD();
+    popStat(wrongStat);
+    clearSelection();
+    showToast('再试一次～');
+    setHelper('没关系，再试一次！卡片已经回到原位啦。');
+
+    card.classList.remove('wrong');
+    card.style.zIndex = '';
+    card.style.transform = '';
+    void card.offsetWidth;
+    card.classList.add('wrong');
+    basket.classList.remove('wrong-basket');
+    void basket.offsetWidth;
+    basket.classList.add('wrong-basket');
+
+    card.classList.remove('dragging');
+    window.setTimeout(() => {
+      card.classList.remove('wrong');
+      basket.classList.remove('wrong-basket');
+    }, 620);
+
+    try { card.focus({ preventScroll: true }); } catch (err) { /* 忽略 */ }
+  }
+
+  function handleCorrect(card, basket) {
+    const term = card._term;
+    const meta = metaBySeason[term.season];
+
+    state.correct += 1;
+    state.interactionLocked = true;
+    pauseTimer();
+    updateHUD();
+    popStat(correctStat);
+    clearSelection();
+    basketGrid.classList.remove('awaiting');
+
+    card.classList.add('locked');
+    card.setAttribute('aria-disabled', 'true');
+    basket.classList.add('correct-target');
+
+    const firstRect = card.getBoundingClientRect();
+    const clone = card.cloneNode(true);
+    clone.classList.remove('selected', 'dragging', 'wrong');
+    clone.classList.add('flying-card');
+    clone.setAttribute('aria-hidden', 'true');
+    clone.tabIndex = -1;
+    Object.assign(clone.style, {
+      position: 'fixed',
+      left: firstRect.left + 'px',
+      top: firstRect.top + 'px',
+      width: firstRect.width + 'px',
+      height: firstRect.height + 'px',
+      margin: '0',
+      transform: 'none',
+      transition: 'transform .52s cubic-bezier(.22,.85,.3,1), opacity .52s ease',
+      opacity: '1'
+    });
+    document.body.appendChild(clone);
+    card.style.visibility = 'hidden';
+
+    const targetRect = basket.getBoundingClientRect();
+    const targetX = targetRect.left + targetRect.width / 2;
+    const targetY = targetRect.top + Math.min(48, targetRect.height * .36);
+    const dx = targetX - (firstRect.left + firstRect.width / 2);
+    const dy = targetY - (firstRect.top + firstRect.height / 2);
+
+    // 强制一次布局，确保克隆卡片从原位开始动画。
+    void clone.getBoundingClientRect();
+    window.requestAnimationFrame(() => {
+      clone.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.18) rotate(16deg)';
+      clone.style.opacity = '.35';
+    });
+
+    setHelper('分类正确！看看它的节气小知识吧。');
+
+    window.setTimeout(() => {
+      clone.remove();
+      card.remove();
+      addBasketChip(basket, term);
+      basket.classList.remove('correct-target');
+      cardBoard.classList.toggle('is-empty', cardBoard.children.length === 0);
+
+      if (state.correct >= TOTAL_CARDS) {
+        // 最后一张也先展示“正确”知识卡，点“继续”后进入成绩面板。
+        state.finishedPending = true;
+      }
+
+      showCorrectModal(term);
+    }, 560);
+  }
+
+  /* ================= 正确弹窗 ================= */
+  function showCorrectModal(term) {
+    const meta = metaBySeason[term.season];
+    correctIcon.textContent = term.icon;
+    correctName.textContent = term.name;
+    correctSeason.textContent = meta.full + ' · ' + meta.motto;
+    correctSeason.className = 'season-tag ' + meta.key;
+    correctDesc.textContent = term.desc;
+    correctStep.textContent = String(state.correct);
+
+    correctModal.hidden = false;
+    syncInertAndScroll();
+    spawnConfetti(correctModal.querySelector('.correct-card'), 16);
+    focusFirst(correctModal);
+  }
+
+  function hideCorrectModal() {
+    correctModal.hidden = true;
+    syncInertAndScroll();
+  }
+
+  continueBtn.addEventListener('click', event => {
+    hideCorrectModal();
+    if (state.correct >= TOTAL_CARDS) {
+      finishGame();
+      return;
+    }
+    state.interactionLocked = false;
+    resumeTimer();
+    const left = TOTAL_CARDS - state.correct;
+    setHelper('还剩 ' + left + ' 张节气卡片，继续加油！');
+    // 键盘用户（Enter/空格触发时 detail 为 0）才把焦点移到下一张卡；
+    // 鼠标或触屏不制造多余的焦点框，避免看起来像“已选中”。
+    if (event.detail === 0) {
+      const next = cardBoard.querySelector('.term-card:not(.locked)');
+      if (next) {
+        try { next.focus({ preventScroll: true }); } catch (err) { /* 忽略 */ }
+      }
+    }
+  });
+
+  /* ================= 结果面板 ================= */
+  function renderResultStars(stars) {
+    const ns = 'http://www.w3.org/2000/svg';
+    resultStars.innerHTML = '';
+    for (let i = 1; i <= 3; i++) {
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('class', 'result-star' + (i > stars ? ' dim' : ''));
+      svg.setAttribute('aria-hidden', 'true');
+      svg.style.setProperty('--i', String(i - 1));
+      const use = document.createElementNS(ns, 'use');
+      use.setAttribute('href', '#starShape');
+      use.setAttribute('width', '100');
+      use.setAttribute('height', '100');
+      svg.appendChild(use);
+      resultStars.appendChild(svg);
+    }
+    resultStars.setAttribute('aria-label', '获得 ' + stars + ' 颗星，共 3 颗');
+  }
+
+  function finishGame() {
+    state.finished = true;
+    state.interactionLocked = true;
+    pauseTimer();
+
+    const elapsed = getElapsed();
+    const total = state.correct;
+    const attempts = total + state.wrong;
+    const accuracy = attempts ? Math.round(total / attempts * 100) : 100;
+    const retried = state.mistakeTerms.size;
+    const firstTry = Math.max(0, total - retried);
+
+    finalCorrect.textContent = String(total);
+    finalWrong.textContent = String(state.wrong);
+    finalTime.textContent = formatTime(elapsed);
+    finalAccuracy.textContent = accuracy + '%';
+    timerText.textContent = formatTime(elapsed);
+    resultSummary.innerHTML =
+      '<span class="rs-leaf" aria-hidden="true">🌿</span>' +
+      '<span>本局 10 张卡片：<b>' + firstTry + '</b> 张一次答对，<b>' + retried + '</b> 张试错后答对。</span>';
+
+    let stars = 1;
+    if (state.wrong <= 1) stars = 3;
+    else if (state.wrong <= 4) stars = 2;
+
+    if (state.wrong === 0) {
+      resultMessage.textContent = '十张卡片全部一次答对，节气小专家就是你，太厉害啦！';
+    } else if (stars === 3) {
+      resultMessage.textContent = '十位节气朋友全部回家，你记得又快又准，真棒！';
+    } else if (stars === 2) {
+      resultMessage.textContent = '十位节气朋友都回家了，再练一次，你会记得更牢！';
+    } else {
+      resultMessage.textContent = '每一张卡片都分类正确，坚持到底真棒！慢慢来，你会越来越熟悉节气。';
+    }
+
+    resultModal.hidden = false;
+    renderResultStars(stars);
+    syncInertAndScroll();
+    spawnConfetti(resultModal.querySelector('.result-card'), 38);
+    focusFirst(resultModal);
+  }
+
+  playAgainBtn.addEventListener('click', () => {
+    resetGame();
+  });
+
+  resultAtlasBtn.addEventListener('click', () => {
+    openAtlas('result');
+  });
+
+  /* ================= 图鉴 ================= */
+  function renderAtlas() {
+    atlasBody.innerHTML = SEASONS.map(meta => {
+      const seasonTerms = TERMS.filter(t => t.season === meta.name);
+      const items = seasonTerms.map((term, index) => {
+        return (
+          '<button class="atlas-item" type="button" data-term="' + term.name + '" ' +
+          'aria-label="查看' + term.name + '的详细介绍">' +
+            '<span class="atlas-item-icon" aria-hidden="true">' + term.icon + '</span>' +
+            '<span class="atlas-item-copy">' +
+              '<span class="atlas-item-name">' + term.name + '<em>' + meta.name + '</em></span>' +
+              '<span class="atlas-item-desc">' + term.desc + '</span>' +
+            '</span>' +
+          '</button>'
+        );
+      }).join('');
+
+      return (
+        '<section class="atlas-group ' + meta.key + '" aria-labelledby="atlasGroup-' + meta.key + '">' +
+          '<div class="atlas-group-head">' +
+            '<span class="atlas-group-icon" aria-hidden="true">' + meta.icon + '</span>' +
+            '<span class="atlas-group-name" id="atlasGroup-' + meta.key + '">' + meta.full + '</span>' +
+            '<span class="atlas-group-sub">' + meta.motto + '</span>' +
+            '<span class="atlas-group-count">' + seasonTerms.length + ' 个节气</span>' +
+          '</div>' +
+          '<div class="atlas-grid">' + items + '</div>' +
+        '</section>'
+      );
+    }).join('');
+  }
+
+  function openAtlas(source) {
+    if (!atlasModal.hidden) return;
+    state.atlasReturnFocus = document.activeElement;
+    state.atlasWasRunning = state.timerRunning;
+    pauseTimer();
+    atlasBackBtn.textContent = source === 'result' ? '返回成绩单' : '回到游戏';
+    atlasModal.hidden = false;
+    syncInertAndScroll();
+    focusFirst(atlasModal);
+  }
+
+  function closeAtlas() {
+    if (atlasModal.hidden) return;
+    atlasModal.hidden = true;
+    syncInertAndScroll();
+    if (state.atlasWasRunning && !state.finished) {
+      resumeTimer();
+    }
+    if (state.atlasReturnFocus && typeof state.atlasReturnFocus.focus === 'function') {
+      try { state.atlasReturnFocus.focus({ preventScroll: true }); } catch (err) { /* 忽略 */ }
+    }
+  }
+
+  function openDetail(termName) {
+    const term = TERMS.find(t => t.name === termName);
+    if (!term) return;
+    const meta = metaBySeason[term.season];
+    const seasonTerms = TERMS.filter(t => t.season === term.season);
+    const seasonIndex = seasonTerms.findIndex(t => t.name === term.name) + 1;
+    const overallIndex = TERMS.findIndex(t => t.name === term.name) + 1;
+
+    state.detailReturnFocus = document.activeElement;
+    detailIcon.textContent = term.icon;
+    detailSeason.textContent = meta.full;
+    detailSeason.className = 'season-tag ' + meta.key;
+    detailName.textContent = term.name;
+    detailOrder.textContent = meta.full + '第 ' + seasonIndex + ' 个节气 · 二十四节气第 ' + overallIndex + ' 个';
+    detailDesc.textContent = term.desc;
+
+    detailModal.hidden = false;
+    syncInertAndScroll();
+    focusFirst(detailModal);
+  }
+
+  function closeDetail() {
+    if (detailModal.hidden) return;
+    detailModal.hidden = true;
+    syncInertAndScroll();
+    if (state.detailReturnFocus && typeof state.detailReturnFocus.focus === 'function') {
+      try { state.detailReturnFocus.focus({ preventScroll: true }); } catch (err) { /* 忽略 */ }
+    }
+  }
+
+  atlasBody.addEventListener('click', event => {
+    const item = event.target.closest('.atlas-item');
+    if (!item) return;
+    openDetail(item.dataset.term);
+  });
+
+  atlasBtn.addEventListener('click', () => openAtlas('game'));
+  atlasCloseBtn.addEventListener('click', closeAtlas);
+  atlasBackBtn.addEventListener('click', closeAtlas);
+  atlasBackdrop.addEventListener('click', closeAtlas);
+  detailCloseBtn.addEventListener('click', closeDetail);
+  detailOkBtn.addEventListener('click', closeDetail);
+  detailBackdrop.addEventListener('click', closeDetail);
+
+  /* ================= 重置 / 新一局 ================= */
+  function resetGame() {
+    hideToast();
+    clearSelection();
+    state.drag = null;
+    state.correct = 0;
+    state.wrong = 0;
+    state.finished = false;
+    state.finishedPending = false;
+    state.interactionLocked = false;
+    state.mistakeTerms.clear();
+    clearDragHighlights();
+
+    correctModal.hidden = true;
+    resultModal.hidden = true;
+    atlasModal.hidden = true;
+    detailModal.hidden = true;
+    syncInertAndScroll();
+
+    clearBasketChips();
+    resetTimer();
+    updateHUD();
+    setHelper(INITIAL_HELPER);
+
+    roundSeed += 1;
+    state.roundTerms = pickRoundTerms();
+    renderRound();
+    cardBoard.classList.remove('is-empty');
+
+    // 将焦点放回第一张卡片附近，方便键盘用户继续游戏。
+    const firstCard = cardBoard.querySelector('.term-card');
+    if (firstCard) {
+      try { firstCard.focus({ preventScroll: true }); } catch (err) { /* 忽略 */ }
+      if (typeof firstCard.blur === 'function') firstCard.blur();
+    }
+  }
+
+  resetBtn.addEventListener('click', () => {
+    resetGame();
+    showToast('新的一局开始啦！', 'info');
+  });
+
+  /* ================= 礼花 ================= */
+  function spawnConfetti(container, count) {
+    if (!container) return;
+    container.querySelectorAll('.confetti').forEach(el => el.remove());
+    const colors = ['#ffd34e', '#ff8a5b', '#69cf7a', '#67b9e8', '#f47fb0', '#b58cf0', '#fff2a8'];
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti';
+      piece.setAttribute('aria-hidden', 'true');
+      piece.style.left = (5 + Math.random() * 90) + '%';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.setProperty('--dx', (Math.random() * 180 - 90) + 'px');
+      piece.style.setProperty('--dy', (260 + Math.random() * 230) + 'px');
+      piece.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+      piece.style.setProperty('--dur', (1.15 + Math.random() * .8) + 's');
+      piece.style.setProperty('--delay', (Math.random() * .28) + 's');
+      piece.style.width = (5 + Math.random() * 6) + 'px';
+      piece.style.height = (8 + Math.random() * 10) + 'px';
+      container.appendChild(piece);
+      window.setTimeout(() => piece.remove(), 2600);
+    }
+  }
+
+  /* ================= 弹窗焦点管理 ================= */
+  document.addEventListener('keydown', event => {
+    const top = getTopModalLayer();
+    if (!top) return;
+
+    if (event.key === 'Escape') {
+      if (!detailModal.hidden) {
+        event.preventDefault();
+        closeDetail();
+      } else if (!atlasModal.hidden) {
+        event.preventDefault();
+        closeAtlas();
+      }
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+    const focusables = Array.from(top.querySelectorAll(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(el => el.offsetParent !== null || el === document.activeElement);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  /* ================= 启动 ================= */
+  function init() {
+    renderBaskets();
+    renderAtlas();
+    state.roundTerms = pickRoundTerms();
+    renderRound();
+    updateHUD();
+    resetTimer();
+
+    timerInterval = window.setInterval(() => {
+      if (state.timerRunning) updateTimerDisplay();
+    }, 200);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
